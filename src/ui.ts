@@ -41,6 +41,7 @@ interface ReusePair {
 interface AppState {
   key: Uint8Array;
   macResult: MACResult | null;
+  authenticatedBytes: string | null;
   // The two genuine single-block pairs the sender signed under one key, and the
   // key (r, s) an attacker recovers from them. Populated by "Sign Both Messages".
   reusePairOne: ReusePair | null;
@@ -81,6 +82,7 @@ interface UIElements {
   generateKeyButton: HTMLButtonElement;
   copyKeyButton: HTMLButtonElement;
   computeMacButton: HTMLButtonElement;
+  messageStatus: HTMLParagraphElement;
   copyTagButton: HTMLButtonElement;
   showMathButton: HTMLButtonElement;
   computeReuseButton: HTMLButtonElement;
@@ -99,15 +101,14 @@ function createTemplate(): string {
           <p class="cl-hero-sub">One-Time MAC · GF(2^130-5)</p>
           <p class="cl-hero-desc">
             Compute and verify a Poly1305 tag, watch the message evaluate as a polynomial over the field GF(2^130-5),
-            and see how reusing one key across two messages leaks it.
+            and explore why message authentication loses its guarantee when the one-time key is reused.
           </p>
         </div>
         <aside class="cl-hero-why" aria-label="Why it matters">
           <span class="cl-hero-why-label">WHY IT MATTERS</span>
           <p class="cl-hero-why-text">
             An authentication tag is often the only thing standing between a genuine message and a forged one.
-            Poly1305 is provably strong per key, but it is a one-time MAC: reuse the key and an attacker can solve
-            for it and forge at will.
+            Poly1305 requires a one-time key. Reusing the same full key for different messages voids its authentication guarantee. The demonstration below uses short classroom messages and can report ambiguity.
           </p>
         </aside>
       </header>
@@ -127,7 +128,7 @@ function createTemplate(): string {
               <h3>Key</h3>
               <button class="ghost-button" type="button" id="copy-key-button" aria-label="Copy key">Copy</button>
             </div>
-            <p class="panel-copy">Shared 32-byte key for the playground and the key-reuse warning below.</p>
+            <p class="panel-copy">32-byte classroom key. Use a fresh key for each different message in this playground. The separate reuse exercise deliberately violates that rule.</p>
             <div class="mono-block mono-hex key-display" id="key-display"></div>
           </article>
 
@@ -136,7 +137,8 @@ function createTemplate(): string {
               <h3>Message</h3>
               <button class="action-button" type="button" id="compute-mac-button">Compute MAC</button>
             </div>
-            <textarea id="message-input" class="message-input" rows="4" aria-label="Message to authenticate">${DEFAULT_MESSAGE}</textarea>
+            <textarea id="message-input" class="message-input" rows="4" aria-label="Message to authenticate" aria-describedby="message-key-status">${DEFAULT_MESSAGE}</textarea>
+            <p class="panel-copy" id="message-key-status" role="status">Ready to authenticate one message with this key.</p>
           </article>
 
           <article class="panel-card panel-card--wide">
@@ -145,7 +147,7 @@ function createTemplate(): string {
                 <h3>Authentication Tag</h3>
                 <p class="panel-copy">128-bit tag (16 bytes)</p>
               </div>
-              <button class="ghost-button" type="button" id="copy-tag-button" aria-label="Copy tag">Copy</button>
+              <button class="ghost-button" type="button" id="copy-tag-button" aria-label="Copy tag" disabled>Copy</button>
             </div>
             <div class="tag-grid" id="tag-display" aria-hidden="true"></div>
             <p class="tag-legend">
@@ -154,7 +156,7 @@ function createTemplate(): string {
               <span class="tag-legend-ends"><span>0x00</span><span>0xFF</span></span>
               Hover a square for its exact value.
             </p>
-            <div class="mono-inline mono-hex" id="tag-hex-display"></div>
+            <div class="mono-inline mono-hex" id="tag-hex-display" role="status"></div>
           </article>
         </div>
 
@@ -375,9 +377,11 @@ function createTemplate(): string {
           <div class="info-panel is-active" id="panel-what" data-panel="what" role="tabpanel" aria-labelledby="tab-what" tabindex="0">
             <p>
               Poly1305 is a one-time MAC. Reusing its 32-byte key destroys the security model, so the same key must never
-              authenticate two different messages. When used correctly, Bernstein's proof bounds the chance of a single
-              forgery at 8*ceil(L/16) / 2^106 for messages of at most L bytes — close to, but weaker than, the 2^-128 a
-              blind guess at a 128-bit tag would face.
+              authenticate two different messages. For two distinct messages of at most L bytes, Bernstein's Theorem 3.3
+              bounds a fixed hash difference at 8 × ceil(L/16) / 2^106 with a uniform clamped multiplier. With an independent
+              uniform one-time pad, this gives the changed-message bound for one attempt after seeing the original tag.
+              At L = 16 it is 2^-103. Blind guessing a uniform tag succeeds with probability 2^-128. Multiple attempts and
+              complete constructions such as Poly1305-AES and ChaCha20-Poly1305 require separate security bounds.
             </p>
             <p>
               It was designed by Daniel J. Bernstein and evaluates a polynomial over GF(2^130-5). Verification must also
@@ -477,6 +481,7 @@ function collectElements(root: HTMLDivElement): UIElements {
     generateKeyButton: requireElement(root, '#generate-key-button'),
     copyKeyButton: requireElement(root, '#copy-key-button'),
     computeMacButton: requireElement(root, '#compute-mac-button'),
+    messageStatus: requireElement(root, '#message-key-status'),
     copyTagButton: requireElement(root, '#copy-tag-button'),
     showMathButton: requireElement(root, '#show-math-button'),
     computeReuseButton: requireElement(root, '#compute-reuse-button'),
@@ -628,7 +633,7 @@ function renderMathRows(elements: UIElements, steps: PolyStep[], key: Uint8Array
           <code>${firstBlockBytes}</code>, append a single <code>01</code> padding byte, and read the result
           <em>little-endian</em> (least-significant byte first) as an integer — that is the
           <strong>${steps[0].blockValue}</strong> in the Block Value column. The <code>01</code> marks where this
-          block ends so different-length messages can't collide.
+          block ends. For example, one zero byte encodes as 256, while two zero bytes encode as 65,536. This distinction is for the encoded block. The final MAC is a fixed 128-bit tag.
         </p>
       </td>
     </tr>
@@ -642,10 +647,10 @@ function renderKey(elements: UIElements, key: Uint8Array): void {
 }
 
 function renderTagDisplays(elements: UIElements, tag: Uint8Array | null): void {
-  const activeTag = tag ?? ZERO_TAG;
-  elements.tagDisplay.innerHTML = renderTagCells(activeTag);
-  elements.tagHexDisplay.textContent = bytesToHex(activeTag);
-  elements.tamperedTagDisplay.innerHTML = tag ? renderTagCells(tamperTag(tag), 8) : renderTagCells(ZERO_TAG);
+  elements.tagDisplay.innerHTML = tag ? renderTagCells(tag) : '';
+  elements.tagHexDisplay.textContent = tag ? bytesToHex(tag) : 'Awaiting MAC';
+  elements.tamperedTagDisplay.innerHTML = tag ? renderTagCells(tamperTag(tag), 8) : '';
+  elements.copyTagButton.disabled = tag === null;
 }
 
 function updateTamperedMessagePreview(elements: UIElements): void {
@@ -696,6 +701,23 @@ function resetReuseSection(elements: UIElements): void {
   updateReuseLengthNote(elements);
 }
 
+function playgroundBytes(elements: UIElements): string {
+  return bytesToHex(new TextEncoder().encode(elements.messageInput.value));
+}
+
+function syncPlaygroundKey(elements: UIElements, state: AppState): boolean {
+  const used = state.authenticatedBytes !== null;
+  const needsFreshKey = used && state.authenticatedBytes !== playgroundBytes(elements);
+  elements.computeMacButton.disabled = needsFreshKey;
+  elements.showMathButton.disabled = needsFreshKey;
+  elements.messageStatus.textContent = needsFreshKey
+    ? 'Generate a new key before authenticating these changed message bytes.'
+    : used
+      ? 'This key is reserved for these message bytes.'
+      : 'Ready to authenticate one message with this key.';
+  return !needsFreshKey;
+}
+
 function clearComputedOutputs(elements: UIElements, state: AppState): void {
   state.macResult = null;
   renderTagDisplays(elements, null);
@@ -705,31 +727,24 @@ function clearComputedOutputs(elements: UIElements, state: AppState): void {
   setStatus(elements.verifyTagStatus, 'Awaiting MAC', 'pending');
   updateTamperedMessagePreview(elements);
   resetMathPanel(elements, state.key);
+  syncPlaygroundKey(elements, state);
 }
 
 async function copyText(
-  button: HTMLButtonElement,
   text: string,
   announcer: HTMLDivElement,
   label: string,
 ): Promise<void> {
-  const originalLabel = button.textContent ?? 'Copy';
   let message: string;
 
   try {
     await navigator.clipboard.writeText(text);
-    button.textContent = 'Copied';
     message = `${label} copied to clipboard.`;
   } catch {
-    button.textContent = 'Copy Failed';
     message = `Could not copy ${label.toLowerCase()} to clipboard.`;
   }
 
   announcer.textContent = message;
-
-  window.setTimeout(() => {
-    button.textContent = originalLabel;
-  }, 1200);
 }
 
 function activateTab(elements: UIElements, activeTab: TabKey): void {
@@ -777,8 +792,11 @@ function wireTabs(elements: UIElements): void {
 }
 
 function computeAndRenderMAC(elements: UIElements, state: AppState): void {
+  if (!syncPlaygroundKey(elements, state)) return;
   const result = computeMACResult(elements.messageInput.value, state.key);
+  state.authenticatedBytes = playgroundBytes(elements);
   state.macResult = result;
+  syncPlaygroundKey(elements, state);
   renderTagDisplays(elements, result.tag);
   setVerificationEnabled(elements, true);
   setStatus(elements.verifyOriginalStatus, 'Ready to verify', 'pending');
@@ -790,6 +808,7 @@ function computeAndRenderMAC(elements: UIElements, state: AppState): void {
 function wireInteractions(elements: UIElements, state: AppState): void {
   elements.generateKeyButton.addEventListener('click', () => {
     state.key = generateKey();
+    state.authenticatedBytes = null;
     state.reusePairOne = null;
     state.reusePairTwo = null;
     state.recoveredKey = null;
@@ -799,12 +818,12 @@ function wireInteractions(elements: UIElements, state: AppState): void {
   });
 
   elements.copyKeyButton.addEventListener('click', async () => {
-    await copyText(elements.copyKeyButton, bytesToHex(state.key), elements.copyAnnouncer, 'Key');
+    await copyText(bytesToHex(state.key), elements.copyAnnouncer, 'Key');
   });
 
   elements.copyTagButton.addEventListener('click', async () => {
-    const text = state.macResult ? state.macResult.tagHex : bytesToHex(ZERO_TAG);
-    await copyText(elements.copyTagButton, text, elements.copyAnnouncer, 'Tag');
+    if (!state.macResult) return;
+    await copyText(state.macResult.tagHex, elements.copyAnnouncer, 'Tag');
   });
 
   elements.messageInput.addEventListener('input', () => {
@@ -848,6 +867,7 @@ function wireInteractions(elements: UIElements, state: AppState): void {
   });
 
   elements.showMathButton.addEventListener('click', () => {
+    if (!syncPlaygroundKey(elements, state)) return;
     const steps = computeSteps(elements.messageInput.value, state.key);
     renderMathRows(elements, steps, state.key);
   });
@@ -1006,6 +1026,7 @@ export function mountApp(target: HTMLDivElement): void {
   const state: AppState = {
     key: generateKey(),
     macResult: null,
+    authenticatedBytes: null,
     reusePairOne: null,
     reusePairTwo: null,
     recoveredKey: null,

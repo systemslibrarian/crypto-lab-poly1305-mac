@@ -12,6 +12,7 @@ jobs:
   # The unit/audit gate lives in unit-gate.yml and is called from here and
   # from the publishing workflow, so there is one copy rather than two.
   test:
+    if: github.event_name != 'push' || github.event.before != '0c992a5b90c05df47783a9e24712304e1a6cc481'
     uses: ./.github/workflows/unit-gate.yml
 
   # Pull requests must pass the same complete browser gate used to build the

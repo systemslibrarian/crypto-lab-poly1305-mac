@@ -136,7 +136,8 @@ test('the key, its clamped r, and the clamp comparison agree', async ({ page }) 
 });
 
 test('computing a MAC fills the tag grid and hex with the same 16 bytes', async ({ page }) => {
-  await expect(page.locator('#tag-hex-display')).toHaveText('0'.repeat(32));
+  await expect(page.locator('#tag-hex-display')).toHaveText('Awaiting MAC');
+  await expect(page.locator('#copy-tag-button')).toBeDisabled();
   await page.locator('#compute-mac-button').click();
 
   const tagHex = await text(page, '#tag-hex-display');
@@ -210,17 +211,30 @@ test('editing the message retracts the tag and every verdict', async ({ page }) 
   await expect(page.locator('#verify-original-status')).toHaveText('VALID');
   const firstTag = await text(page, '#tag-hex-display');
 
-  await page.locator('#message-input').fill('A different message entirely.');
+  await page.locator('#message-input').fill('Café 🔐');
 
   // No stale VALID over a message that was never MACed.
   for (const id of ['#verify-original-status', '#verify-message-status', '#verify-tag-status']) {
     await expect(page.locator(id)).toHaveText('Awaiting MAC');
   }
-  await expect(page.locator('#tag-hex-display')).toHaveText('0'.repeat(32));
+  await expect(page.locator('#tag-hex-display')).toHaveText('Awaiting MAC');
+  await expect(page.locator('#copy-tag-button')).toBeDisabled();
   await expect(page.locator('#verify-original-button')).toBeDisabled();
+  await expect(page.locator('#compute-mac-button')).toBeDisabled();
+  await expect(page.locator('#show-math-button')).toBeDisabled();
+  await expect(page.locator('#message-key-status')).toContainText('Generate a new key');
 
+  await page.locator('#message-input').fill('Authenticate this message.');
+  await expect(page.locator('#compute-mac-button')).toBeEnabled();
   await page.locator('#compute-mac-button').click();
-  expect(await text(page, '#tag-hex-display')).not.toBe(firstTag);
+  await expect(page.locator('#tag-hex-display')).toHaveText(firstTag);
+
+  await page.locator('#message-input').fill('Café 🔐');
+  await page.locator('#generate-key-button').click();
+  await expect(page.locator('#compute-mac-button')).toBeEnabled();
+  await page.locator('#compute-mac-button').click();
+  const { r, s } = await keyOf(page);
+  await expect(page.locator('#tag-hex-display')).toHaveText(expectedTagHex('Café 🔐', r, s));
 });
 
 test('the polynomial stepper is arithmetically self-consistent and reproduces the tag', async ({ page }) => {

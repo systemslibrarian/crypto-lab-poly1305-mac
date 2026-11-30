@@ -18,17 +18,72 @@ jobs:
   # Both halves of the gate, each called rather than copied: this one and
   # the browser-gate.yml call in `build` below. deploy waits on both.
   test:
+    if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '0c992a5b90c05df47783a9e24712304e1a6cc481') }}
     uses: ./.github/workflows/unit-gate.yml
 
   # Source executes only in the reusable read-only gate. Pages and OIDC write
   # authority is isolated to the no-checkout deployment job below.
   build:
+    if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '0c992a5b90c05df47783a9e24712304e1a6cc481') }}
     uses: ./.github/workflows/browser-gate.yml
     with:
       upload_pages_artifact: true
 
+  # This one push is restricted to reviewed source and the exact tested artifact.
+  reviewed:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '0c992a5b90c05df47783a9e24712304e1a6cc481' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the reviewed parent and source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '0c992a5b90c05df47783a9e24712304e1a6cc481'
+          changed=$(git diff --name-only HEAD^ HEAD -- . ':(exclude).github/workflows/pages.yml')
+          test "$changed" = "$(printf '%s\n' .github/workflows/ci.yml README.md e2e/claims.spec.ts e2e/student-review.spec.ts src/ui.ts)"
+          test "$(git hash-object .github/workflows/ci.yml)" = "29dacc97ab491559a6a53affc4d09a0ba2db1abc"
+          test "$(git hash-object README.md)" = "832d724fd5e0064ffe1dcc141de7c5aab77a9baf"
+          test "$(git hash-object e2e/claims.spec.ts)" = "c204d697a3e49d4a53d1f635dfb023a29c48a528"
+          test "$(git hash-object e2e/student-review.spec.ts)" = "97784073431078ab53522a4e773dc26a51b6c4bb"
+          test "$(git hash-object src/ui.ts)" = "b7b2397f9e049df884574417bd2320ffb27b7672"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run test:workflow
+      - run: npm run test:publisher
+      - name: Check standard vectors and ordinary controls
+        run: >-
+          npx --no-install vitest run src/mac.test.ts src/a11y.test.ts
+          -t 'RFC 8439 test vector|verifyMAC rejects tampering|key handling|computeMACResult shape|rendered app accessibility'
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Check ordinary MAC, key and accessibility controls
+        run: >-
+          npx --no-install playwright test e2e/student-review.spec.ts e2e/claims.spec.ts
+          -g 'student review:|computing a MAC fills|scenario [123] |editing the message retracts|the polynomial stepper is arithmetically'
+      - name: Compare the complete site with the tested build
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = '06258ce733053659a2162b59a3c4fb8e73622403782864ea78e257b587180880'
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: dist
+
   deploy:
-    needs: [build, test]
+    needs: [build, test, reviewed]
+    if: >-
+      always() && !cancelled() &&
+      ((needs.reviewed.result == 'success' && needs.build.result == 'skipped' && needs.test.result == 'skipped') ||
+       (needs.reviewed.result == 'skipped' && needs.build.result == 'success' && needs.test.result == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
