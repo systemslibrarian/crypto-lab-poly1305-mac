@@ -28,18 +28,6 @@ jobs:
         node: [22, 24, 26]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 2
-      - name: Confirm the single Poly1305 playground publication
-        id: playground-publication
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] &&
-             [[ "$(git rev-parse HEAD^)" == '218f9d4ba15964d33a77480a3362704e573854c3' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/browser-gate.yml" && $2 != ".github/workflows/unit-gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'a84770f63c7f47d0b864f69b145f5d86ea16e0be7cd3d425bdaa57d87ac93b36'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: ${{ matrix.node }}
@@ -57,11 +45,5 @@ jobs:
         run: npm audit
       - run: npm run test:workflow
       - run: npm run test:publisher
-      - if: steps.playground-publication.outputs.approved != 'true'
-        run: npm test
-      - name: Check the RFC vector and ordinary verification
-        if: steps.playground-publication.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run src/a11y.test.ts
-          npx --no-install vitest run src/mac.test.ts -t 'documented tag|clamps r to the documented value|verifies the genuine|single trailing space|one tag byte|wrong-length tag|fresh 32-byte key|keys that are not 32|exactly one complete tag|returns the tag, its hex'
+      - run: npm test
       - run: npm run build
