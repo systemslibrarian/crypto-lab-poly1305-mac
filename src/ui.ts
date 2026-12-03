@@ -42,6 +42,7 @@ interface AppState {
   key: Uint8Array;
   macResult: MACResult | null;
   authenticatedBytes: string | null;
+  keyUsedInReuseExercise: boolean;
   // The two genuine single-block pairs the sender signed under one key, and the
   // key (r, s) an attacker recovers from them. Populated by "Sign Both Messages".
   reusePairOne: ReusePair | null;
@@ -128,7 +129,7 @@ function createTemplate(): string {
               <h3>Key</h3>
               <button class="ghost-button" type="button" id="copy-key-button" aria-label="Copy key">Copy</button>
             </div>
-            <p class="panel-copy">32-byte classroom key. Use a fresh key for each different message in this playground. The separate reuse exercise deliberately violates that rule.</p>
+            <p class="panel-copy">32-byte classroom key. Use a fresh key for each different message. The reuse exercise uses this same key and retires it from the playground.</p>
             <div class="mono-block mono-hex key-display" id="key-display"></div>
           </article>
 
@@ -707,10 +708,13 @@ function playgroundBytes(elements: UIElements): string {
 
 function syncPlaygroundKey(elements: UIElements, state: AppState): boolean {
   const used = state.authenticatedBytes !== null;
-  const needsFreshKey = used && state.authenticatedBytes !== playgroundBytes(elements);
+  const needsFreshKey = state.keyUsedInReuseExercise ||
+    (used && state.authenticatedBytes !== playgroundBytes(elements));
   elements.computeMacButton.disabled = needsFreshKey;
   elements.showMathButton.disabled = needsFreshKey;
-  elements.messageStatus.textContent = needsFreshKey
+  elements.messageStatus.textContent = state.keyUsedInReuseExercise
+    ? 'Generate a new key. The classroom reuse exercise used this key.'
+    : needsFreshKey
     ? 'Generate a new key before authenticating these changed message bytes.'
     : used
       ? 'This key is reserved for these message bytes.'
@@ -809,6 +813,7 @@ function wireInteractions(elements: UIElements, state: AppState): void {
   elements.generateKeyButton.addEventListener('click', () => {
     state.key = generateKey();
     state.authenticatedBytes = null;
+    state.keyUsedInReuseExercise = false;
     state.reusePairOne = null;
     state.reusePairTwo = null;
     state.recoveredKey = null;
@@ -912,6 +917,8 @@ function wireInteractions(elements: UIElements, state: AppState): void {
   // STEP 1: the sender signs both messages under ONE key. Store the public
   // (block integer, tag integer) pairs the attacker will work from.
   elements.computeReuseButton.addEventListener('click', () => {
+    state.keyUsedInReuseExercise = true;
+    clearComputedOutputs(elements, state);
     const messageOne = elements.reuseMessageOne.value;
     const messageTwo = elements.reuseMessageTwo.value;
     const resultOne = computeMACResult(messageOne, state.key);
@@ -1027,6 +1034,7 @@ export function mountApp(target: HTMLDivElement): void {
     key: generateKey(),
     macResult: null,
     authenticatedBytes: null,
+    keyUsedInReuseExercise: false,
     reusePairOne: null,
     reusePairTwo: null,
     recoveredKey: null,

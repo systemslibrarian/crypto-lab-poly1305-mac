@@ -30,3 +30,29 @@ test('student review: pending, current and edited tags have accessible feedback'
   await expect(page.locator('#compute-mac-button')).toBeDisabled();
   await scan(page, 'fresh key required at 390px');
 });
+
+test('the playground retires any key used in the classroom reuse exercise', async ({ page }) => {
+  await page.goto('./');
+  const compute = page.getByRole('button', { name: 'Compute MAC' });
+  const copy = page.getByRole('button', { name: 'Copy tag' });
+  const message = page.getByRole('textbox', { name: 'Message to authenticate' });
+  await message.fill('ordinary class example');
+  await compute.click();
+  await expect(copy).toBeEnabled();
+
+  await page.locator('#compute-reuse-button').click();
+  await expect(page.locator('#message-key-status')).toHaveText(
+    'Generate a new key. The classroom reuse exercise used this key.',
+  );
+  await expect(page.locator('#tag-hex-display')).toHaveText('Awaiting MAC');
+  await expect(compute).toBeDisabled();
+  await expect(copy).toBeDisabled();
+  await message.fill('different class example');
+  await expect(compute).toBeDisabled();
+  await scan(page, 'playground refuses a key used in the classroom reuse exercise');
+
+  await page.getByRole('button', { name: 'Generate New Key' }).click();
+  await expect(compute).toBeEnabled();
+  await compute.click();
+  await expect(copy).toBeEnabled();
+});
