@@ -56,3 +56,20 @@ test('the playground retires any key used in the classroom reuse exercise', asyn
   await compute.click();
   await expect(copy).toBeEnabled();
 });
+
+test('reuse panels distinguish pending outputs from a computed hexadecimal tag', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  for (const action of [
+    async () => {},
+    async () => { await page.locator('#reuse-message-one').fill('classroom sample'); },
+    async () => { await page.getByRole('button', { name: 'Generate New Key' }).click(); },
+  ]) {
+    await action();
+    await expect(page.locator('#reuse-tag-one')).toHaveText('Awaiting tag');
+    await expect(page.locator('#reuse-tag-two')).toHaveText('Awaiting tag');
+    await expect(page.locator('#forge-tag-hex')).toHaveText('Awaiting result');
+    await expect(page.locator('#forge-button')).toBeDisabled();
+  }
+  await scan(page, 'pending reuse outputs at 390px');
+});

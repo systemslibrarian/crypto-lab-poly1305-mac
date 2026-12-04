@@ -344,7 +344,7 @@ test('a forged message the user types stays forgeable (and clears the old verdic
   // gate read state.recoveredKey, which is only set *after* a forgery) and left
   // the "key broken" alert standing over a cleared, all-zero tag.
   await page.locator('#forge-message-input').fill('Pay Mallory $7');
-  await expect(page.locator('#forge-tag-hex')).toHaveText('0'.repeat(32));
+  await expect(page.locator('#forge-tag-hex')).toHaveText('Awaiting result');
   await expect(page.locator('#reuse-warning-banner')).toBeHidden();
   await expect(page.locator('#forge-status')).toHaveText('Ready — click Forge Tag');
   await expect(page.locator('#forge-button')).toBeEnabled();
@@ -365,7 +365,7 @@ test('two identical messages cannot recover the key, and the page says why', asy
   await expect(page.locator('#forge-status')).toHaveClass(/scenario-status--invalid/);
   await expect(page.locator('#forge-recovered')).toContainText('same equation');
   await expect(page.locator('#reuse-warning-banner')).toBeHidden();
-  await expect(page.locator('#forge-tag-hex')).toHaveText('0'.repeat(32));
+  await expect(page.locator('#forge-tag-hex')).toHaveText('Awaiting result');
 });
 
 test('messages over one block are refused, naming which ones', async ({ page }) => {
@@ -417,6 +417,6 @@ test('an underdetermined pair is reported as ambiguous rather than forged from',
   expect(Number(await text(page, '#forge-recovered strong'))).toBe(claimed);
 
   // Nothing was forged from the guess.
-  await expect(page.locator('#forge-tag-hex')).toHaveText('0'.repeat(32));
+  await expect(page.locator('#forge-tag-hex')).toHaveText('Awaiting result');
   await expect(page.locator('#reuse-warning-banner')).toBeHidden();
 });

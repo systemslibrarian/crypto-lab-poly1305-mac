@@ -27,7 +27,6 @@ const DEFAULT_MESSAGE = 'Authenticate this message.';
 const DEFAULT_REUSE_MESSAGE_ONE = 'Pay Alice $10';
 const DEFAULT_REUSE_MESSAGE_TWO = 'Pay Bob $20';
 const DEFAULT_FORGE_MESSAGE = 'Pay Mallory $99';
-const ZERO_TAG = new Uint8Array(16);
 
 type StatusTone = 'pending' | 'valid' | 'invalid';
 type TabKey = 'what' | 'math' | 'constant-time';
@@ -688,14 +687,14 @@ function updateReuseLengthNote(elements: UIElements): boolean {
 function renderForgeEmpty(elements: UIElements): void {
   elements.forgeRecovered.innerHTML =
     '<p class="attack-solve-empty">Run step 1, type a forged message, then forge to reveal the recovered r and s here.</p>';
-  elements.forgeTagDisplay.innerHTML = renderTagCells(ZERO_TAG);
-  elements.forgeTagHex.textContent = bytesToHex(ZERO_TAG);
+  elements.forgeTagDisplay.replaceChildren();
+  elements.forgeTagHex.textContent = 'Awaiting result';
   setStatus(elements.forgeStatus, 'Awaiting forgery', 'pending');
 }
 
 function resetReuseSection(elements: UIElements): void {
-  elements.reuseTagOne.textContent = bytesToHex(ZERO_TAG);
-  elements.reuseTagTwo.textContent = bytesToHex(ZERO_TAG);
+  elements.reuseTagOne.textContent = 'Awaiting tag';
+  elements.reuseTagTwo.textContent = 'Awaiting tag';
   elements.reuseWarningBanner.hidden = true;
   elements.forgeButton.disabled = true;
   renderForgeEmpty(elements);
@@ -885,8 +884,8 @@ function wireInteractions(elements: UIElements, state: AppState): void {
     state.recoveredKey = null;
     elements.forgeButton.disabled = true;
     elements.reuseWarningBanner.hidden = true;
-    elements.reuseTagOne.textContent = bytesToHex(ZERO_TAG);
-    elements.reuseTagTwo.textContent = bytesToHex(ZERO_TAG);
+    elements.reuseTagOne.textContent = 'Awaiting tag';
+    elements.reuseTagTwo.textContent = 'Awaiting tag';
     renderForgeEmpty(elements);
     updateReuseLengthNote(elements);
   };
