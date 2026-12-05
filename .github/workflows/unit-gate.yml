@@ -28,9 +28,6 @@ jobs:
         node: [22, 24, 26]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: ${{ matrix.node }}
@@ -48,22 +45,5 @@ jobs:
         run: npm audit
       - run: npm run test:workflow
       - run: npm run test:publisher
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == 'dfca733b8fec51ded7168ed38c871905f22cbab8' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/browser-gate.yml" && $2 != ".github/workflows/unit-gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '2d0b16244066c7696af1c0fec429374f8a414d5e677d317779b9085139427fa3'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Standard unit checks
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: npm test
-      - name: Focused ordinary Poly1305 checks
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run src/mac.test.ts src/a11y.test.ts -t 'RFC 8439 test vector|verifyMAC rejects tampering|key handling|computeMACResult shape|rendered app accessibility'
+      - run: npm test
       - run: npm run build
