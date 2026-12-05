@@ -686,10 +686,10 @@ function updateReuseLengthNote(elements: UIElements): boolean {
   if (lenForge > SINGLE_BLOCK_MAX_BYTES) over.push('the forged message');
 
   if (allFit) {
-    elements.reuseLengthNote.textContent = `Message 1: ${lenOne} B · Message 2: ${lenTwo} B · Forge: ${lenForge} B — all within one 16-byte block, so each tag is a single equation in (r, s).`;
+    elements.reuseLengthNote.textContent = `Message 1: ${lenOne} B · Message 2: ${lenTwo} B · Forge: ${lenForge} B — each input is at most 16 bytes. An empty input contributes zero blocks.`;
     elements.reuseLengthNote.classList.remove('reuse-length-note--over');
   } else {
-    elements.reuseLengthNote.textContent = `${over.join(' and ')} exceed 16 bytes. This two-pair forgery is exact only for single-block messages; shorten to demonstrate it. (Longer messages need more pairs — the attack still exists, it just needs more captured tags.)`;
+    elements.reuseLengthNote.textContent = `${over.join(' and ')} exceed 16 bytes. This classroom exercise supports inputs up to 16 bytes. The one-time-key requirement also applies to longer messages.`;
     elements.reuseLengthNote.classList.add('reuse-length-note--over');
   }
   return allFit;
@@ -734,6 +734,7 @@ function syncPlaygroundKey(elements: UIElements, state: AppState): boolean {
 
 function clearComputedOutputs(elements: UIElements, state: AppState): void {
   state.macResult = null;
+  elements.copyAnnouncer.textContent = '';
   renderTagDisplays(elements, null);
   setVerificationEnabled(elements, false);
   setStatus(elements.verifyOriginalStatus, 'Awaiting MAC', 'pending');
@@ -747,18 +748,20 @@ function clearComputedOutputs(elements: UIElements, state: AppState): void {
 async function copyText(
   text: string,
   announcer: HTMLDivElement,
-  label: string,
+  label: 'Key' | 'Tag',
+  isCurrent: () => boolean,
 ): Promise<void> {
-  let message: string;
-
+  announcer.textContent = '';
   try {
     await navigator.clipboard.writeText(text);
-    message = `${label} copied to clipboard.`;
+    announcer.textContent = isCurrent()
+      ? `${label} copied to clipboard.`
+      : `Earlier ${label.toLowerCase()} copied to clipboard. The displayed inputs changed.`;
   } catch {
-    message = `Could not copy ${label.toLowerCase()} to clipboard.`;
+    announcer.textContent = isCurrent()
+      ? `Could not copy ${label.toLowerCase()} to clipboard.`
+      : `Could not copy the earlier ${label.toLowerCase()} to clipboard.`;
   }
-
-  announcer.textContent = message;
 }
 
 function activateTab(elements: UIElements, activeTab: TabKey): void {
@@ -833,12 +836,14 @@ function wireInteractions(elements: UIElements, state: AppState): void {
   });
 
   elements.copyKeyButton.addEventListener('click', async () => {
-    await copyText(bytesToHex(state.key), elements.copyAnnouncer, 'Key');
+    const key = state.key;
+    await copyText(bytesToHex(key), elements.copyAnnouncer, 'Key', () => state.key === key);
   });
 
   elements.copyTagButton.addEventListener('click', async () => {
-    if (!state.macResult) return;
-    await copyText(state.macResult.tagHex, elements.copyAnnouncer, 'Tag');
+    const result = state.macResult;
+    if (!result) return;
+    await copyText(result.tagHex, elements.copyAnnouncer, 'Tag', () => state.macResult === result);
   });
 
   elements.messageInput.addEventListener('input', () => {

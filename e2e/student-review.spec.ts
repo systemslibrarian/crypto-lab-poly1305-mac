@@ -71,5 +71,43 @@ test('reuse panels distinguish pending outputs from a computed hexadecimal tag',
     await expect(page.locator('#forge-tag-hex')).toHaveText('Awaiting result');
     await expect(page.locator('#forge-button')).toBeDisabled();
   }
+  await page.locator('#reuse-message-one').fill('');
+  await expect(page.locator('#reuse-length-note')).toContainText('An empty input contributes zero blocks.');
+  await page.locator('#reuse-message-one').fill('12345678901234567');
+  await expect(page.locator('#reuse-length-note')).toContainText('The one-time-key requirement also applies to longer messages.');
   await scan(page, 'pending reuse outputs at 390px');
+});
+
+test('a late copy reports earlier tag or key data after the inputs change', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: (value: string) => new Promise<void>(resolve => {
+          document.body.dataset.pendingCopy = value;
+          document.addEventListener('finish-copy', () => resolve(), { once: true });
+        }),
+      },
+    });
+  });
+  await page.goto('./');
+  const message = page.getByRole('textbox', { name: 'Message to authenticate' });
+  const copyStatus = page.locator('#copy-announcer');
+  const finishCopy = () => page.evaluate(() => document.dispatchEvent(new Event('finish-copy')));
+
+  await message.fill('class sample');
+  await page.getByRole('button', { name: 'Compute MAC' }).click();
+  const tag = (await page.locator('#tag-hex-display').textContent())!;
+  await page.getByRole('button', { name: 'Copy tag' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-pending-copy', tag);
+  await message.fill('new class sample');
+  await finishCopy();
+  await expect(copyStatus).toHaveText('Earlier tag copied to clipboard. The displayed inputs changed.');
+  await expect(page.getByRole('button', { name: 'Copy tag' })).toBeDisabled();
+
+  const key = (await page.locator('#key-display').textContent())!;
+  await page.getByRole('button', { name: 'Copy key' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-pending-copy', key);
+  await page.getByRole('button', { name: 'Generate New Key' }).click();
+  await finishCopy();
+  await expect(copyStatus).toHaveText('Earlier key copied to clipboard. The displayed inputs changed.');
 });
