@@ -55,6 +55,7 @@ interface UIElements {
   tagDisplay: HTMLDivElement;
   tagHexDisplay: HTMLDivElement;
   tamperedMessageDisplay: HTMLDivElement;
+  tamperedByteSummary: HTMLParagraphElement;
   tamperedTagDisplay: HTMLDivElement;
   verifyOriginalButton: HTMLButtonElement;
   verifyMessageButton: HTMLButtonElement;
@@ -172,6 +173,7 @@ function createTemplate(): string {
             <h3>Scenario 2 — Tamper Message</h3>
             <p class="scenario-copy">Modified message shown below: original plus a single trailing space.</p>
             <div class="preview-block" id="tampered-message-display"></div>
+            <p class="scenario-copy" id="tampered-byte-summary"></p>
             <button class="action-button" type="button" id="verify-message-button" disabled>Verify Tampered Message</button>
             <p class="scenario-status" id="verify-message-status" role="status" aria-live="polite" aria-atomic="true">Awaiting MAC</p>
           </article>
@@ -198,7 +200,8 @@ function createTemplate(): string {
         <p class="stepper-intro">
           Poly1305 does its arithmetic in a <strong>finite field</strong> — a number system with a fixed set of
           values where add and multiply always “wrap around” a chosen prime, here <code>p = 2¹³⁰ − 5</code> (written
-          <strong>GF(2¹³⁰−5)</strong>). Working in this field is what gives the tag its provable forgery bound. Two
+          <strong>GF(2¹³⁰−5)</strong>). The polynomial bound uses this field and a uniformly chosen clamped multiplier.
+          The single-attempt authentication bound also depends on message length and an independent one-time pad. Two
           values come from the key: <strong>r</strong>, the fixed multiplier used every step, and <strong>s</strong>,
           added once at the very end.
         </p>
@@ -283,8 +286,8 @@ function createTemplate(): string {
         <p class="reuse-intro">
           Poly1305 is a <strong>one-time</strong> MAC: safe for exactly one message per key.
           Below, the sender breaks that rule and signs <em>two</em> short messages with the same key.
-          You then play the attacker — who never sees the key — and forge a valid tag for a
-          <em>third</em> message the sender never signed. If the forgery verifies, the key is broken.
+          The resulting tags can leave multiple candidates. The exercise reports that ambiguity and offers
+          the third-message check only when the classroom example determines one candidate.
         </p>
 
         <div class="attack-lane">
@@ -454,6 +457,7 @@ function collectElements(root: HTMLDivElement): UIElements {
     tagDisplay: requireElement(root, '#tag-display'),
     tagHexDisplay: requireElement(root, '#tag-hex-display'),
     tamperedMessageDisplay: requireElement(root, '#tampered-message-display'),
+    tamperedByteSummary: requireElement(root, '#tampered-byte-summary'),
     tamperedTagDisplay: requireElement(root, '#tampered-tag-display'),
     verifyOriginalButton: requireElement(root, '#verify-original-button'),
     verifyMessageButton: requireElement(root, '#verify-message-button'),
@@ -654,7 +658,14 @@ function renderTagDisplays(elements: UIElements, tag: Uint8Array | null): void {
 }
 
 function updateTamperedMessagePreview(elements: UIElements): void {
-  elements.tamperedMessageDisplay.textContent = tamperMessage(elements.messageInput.value);
+  const original = elements.messageInput.value;
+  const modified = tamperMessage(original);
+  const encoder = new TextEncoder();
+  const originalLength = encoder.encode(original).length;
+  const modifiedLength = encoder.encode(modified).length;
+  elements.tamperedMessageDisplay.textContent = modified;
+  elements.tamperedByteSummary.textContent =
+    `Added 0x20 (space). UTF-8 length: ${originalLength} → ${modifiedLength} bytes.`;
 }
 
 function shortHex(hex: string): string {
