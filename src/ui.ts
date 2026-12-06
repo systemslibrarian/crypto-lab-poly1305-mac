@@ -57,6 +57,7 @@ interface UIElements {
   tamperedMessageDisplay: HTMLDivElement;
   tamperedByteSummary: HTMLParagraphElement;
   tamperedTagDisplay: HTMLDivElement;
+  tamperedTagSummary: HTMLParagraphElement;
   verifyOriginalButton: HTMLButtonElement;
   verifyMessageButton: HTMLButtonElement;
   verifyTagButton: HTMLButtonElement;
@@ -182,6 +183,7 @@ function createTemplate(): string {
             <h3>Scenario 3 — Tamper Tag</h3>
             <p class="scenario-copy">The original message is preserved, but the lowest bit of byte 9 (index 8) of the tag is flipped — a one-bit change.</p>
             <div class="tag-grid tag-grid--compact" id="tampered-tag-display" aria-hidden="true"></div>
+            <p class="scenario-copy" id="tampered-tag-summary"></p>
             <button class="action-button" type="button" id="verify-tag-button" disabled>Verify Tampered Tag</button>
             <p class="scenario-status" id="verify-tag-status" role="status" aria-live="polite" aria-atomic="true">Awaiting MAC</p>
           </article>
@@ -400,7 +402,8 @@ function createTemplate(): string {
 
           <div class="info-panel" id="panel-math" data-panel="math" role="tabpanel" aria-labelledby="tab-math" tabindex="0" hidden>
             <p>
-              The message is split into 16-byte blocks. Each block is interpreted as a little-endian integer after a
+              The message is split into blocks of up to 16 bytes. Only the last block can be shorter.
+              Each block is interpreted as a little-endian integer after a
               single 0x01 byte is appended, and the accumulator evolves as accumulator = (accumulator + block) * r mod p.
             </p>
             <p>
@@ -411,7 +414,8 @@ function createTemplate(): string {
               Clamping r zeroes 22 bits so that implementations can multiply in fast fixed-width limbs without carry
               overflow. It buys speed, not security: r then ranges over 2^106 values instead of 2^128, and that is
               precisely the 2^106 in the 8*ceil(L/16) / 2^106 forgery bound above. An implementation that skipped
-              clamping would not be safer, just incompatible. The prime p = 2^130 - 5 is chosen because it supports
+              clamping would be incompatible with Poly1305 and would change the multiplier distribution.
+              The prime p = 2^130 - 5 is chosen because it supports
               efficient reduction while remaining large enough for the padded 16-byte blocks Poly1305 consumes.
             </p>
           </div>
@@ -460,6 +464,7 @@ function collectElements(root: HTMLDivElement): UIElements {
     tamperedMessageDisplay: requireElement(root, '#tampered-message-display'),
     tamperedByteSummary: requireElement(root, '#tampered-byte-summary'),
     tamperedTagDisplay: requireElement(root, '#tampered-tag-display'),
+    tamperedTagSummary: requireElement(root, '#tampered-tag-summary'),
     verifyOriginalButton: requireElement(root, '#verify-original-button'),
     verifyMessageButton: requireElement(root, '#verify-message-button'),
     verifyTagButton: requireElement(root, '#verify-tag-button'),
@@ -654,7 +659,11 @@ function renderKey(elements: UIElements, key: Uint8Array): void {
 function renderTagDisplays(elements: UIElements, tag: Uint8Array | null): void {
   elements.tagDisplay.innerHTML = tag ? renderTagCells(tag) : '';
   elements.tagHexDisplay.textContent = tag ? bytesToHex(tag) : 'Awaiting MAC';
-  elements.tamperedTagDisplay.innerHTML = tag ? renderTagCells(tamperTag(tag), 8) : '';
+  const alteredTag = tag ? tamperTag(tag) : null;
+  elements.tamperedTagDisplay.innerHTML = alteredTag ? renderTagCells(alteredTag, 8) : '';
+  elements.tamperedTagSummary.textContent = tag && alteredTag
+    ? `Byte 9: 0x${bytesToHex(tag.subarray(8, 9))} → 0x${bytesToHex(alteredTag.subarray(8, 9))} (XOR 0x01).`
+    : '';
   elements.copyTagButton.disabled = tag === null;
 }
 

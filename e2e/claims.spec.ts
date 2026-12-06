@@ -199,10 +199,18 @@ test('scenario 3 rejects a one-bit tag flip and shows exactly that bit', async (
   expect(differing).toEqual([8]);
   expect(parseInt(tampered[8], 16) ^ parseInt(original[8], 16)).toBe(1);
 
+  const summary = page.locator('#tampered-tag-summary');
+  await expect(summary).toBeVisible();
+  await expect(summary).toHaveText(`Byte 9: 0x${original[8]} → 0x${tampered[8]} (XOR 0x01).`);
+  await expect(summary).toMatchAriaSnapshot(`- paragraph: "Byte 9: 0x${original[8]} → 0x${tampered[8]} (XOR 0x01)."`);
+
+
   // The flipped cell is the one flagged, in markup and in its accessible name.
   const flagged = page.locator('#tampered-tag-display .tag-cell--tampered');
   await expect(flagged).toHaveCount(1);
   await expect(flagged).toHaveAttribute('aria-label', `Byte 9 of 16: 0x${tampered[8]}, flipped by the tamper`);
+  await page.locator('#message-input').fill('New classroom message');
+  await expect(summary).toBeEmpty();
 });
 
 test('editing the message retracts the tag and every verdict', async ({ page }) => {
