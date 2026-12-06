@@ -3,7 +3,9 @@ import { scan } from './gate';
 
 test('the Poly1305 reference separates one-time key allocation from protocol checks', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('.');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const panel = page.getByRole('tabpanel', { name: 'What Poly1305 Is' });
   await expect(panel).toContainText('unique nonce for each encryption under the same key');
   await expect(panel).toContainText('verify the full authentication tag before accepting the plaintext');

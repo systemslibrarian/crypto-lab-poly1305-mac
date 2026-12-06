@@ -1098,7 +1098,8 @@ button:disabled {
    light theme's #f7efe9 page that teal measured 1.52:1. A themed token in a
    real rule fixes both problems at once. Underlined because these sit in a run
    of body copy, where colour alone is not a sufficient cue (WCAG 1.4.1). */
-.footer-link {
+.footer-link,
+.info-panel a {
   color: var(--link);
   text-decoration: underline;
   text-underline-offset: 2px;
