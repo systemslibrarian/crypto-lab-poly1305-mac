@@ -391,9 +391,10 @@ function createTemplate(): string {
               be constant time: comparing tags with early exits creates a timing side channel.
             </p>
             <p>
-              In ChaCha20-Poly1305, ChaCha20 derives a fresh one-time Poly1305 key from each unique nonce. That is what
-              makes the construction safe in normal protocol use. Standalone Poly1305 is only appropriate when one-time
-              key usage can be guaranteed externally.
+              ChaCha20-Poly1305 derives the Poly1305 key from the encryption key and nonce. Use a unique nonce for
+              each encryption under the same key and verify the full authentication tag before accepting the plaintext.
+              The protocol also defines the associated data and replay handling. For standalone Poly1305, supply a
+              one-time key for each distinct message. See <a href="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.8">RFC 8439 §2.8</a>.
             </p>
           </div>
 

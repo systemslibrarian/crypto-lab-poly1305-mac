@@ -1,6 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { scan } from './gate';
 
+test('the Poly1305 reference separates one-time key allocation from protocol checks', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('.');
+  const panel = page.getByRole('tabpanel', { name: 'What Poly1305 Is' });
+  await expect(panel).toContainText('unique nonce for each encryption under the same key');
+  await expect(panel).toContainText('verify the full authentication tag before accepting the plaintext');
+  await expect(panel).toContainText('associated data and replay handling');
+  await expect(panel.getByRole('link', { name: 'RFC 8439 §2.8' }))
+    .toHaveAttribute('href', 'https://www.rfc-editor.org/rfc/rfc8439.html#section-2.8');
+  await scan(page, 'Poly1305 reference and protocol responsibilities');
+});
+
 test('student review: pending, current and edited tags have accessible feedback', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.addInitScript(() => {
