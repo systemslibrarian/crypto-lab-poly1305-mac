@@ -422,14 +422,15 @@ function createTemplate(): string {
 
           <div class="info-panel" id="panel-constant-time" data-panel="constant-time" role="tabpanel" aria-labelledby="tab-constant-time" tabindex="0" hidden>
             <p>
-              Safe verification recomputes the expected tag and compares every byte, even when the first byte already
-              differs. Returning early leaks how much of the candidate tag was correct, and that timing signal can help
-              attackers refine forgeries.
+              For online ChaCha20-Poly1305, <a href="https://www.rfc-editor.org/rfc/rfc8439.html#section-4">RFC 8439 §4</a>
+              requires the full tag and a constant-time comparison. A comparison that stops at the first mismatch
+              can expose how much of the supplied tag matched if the work is observable.
             </p>
             <p>
-              For two 16-byte tags, the verifier XORs each corresponding byte pair and ORs each difference into one result.
-              It reads all 16 positions and accepts exactly when the result is zero. This fixed loop avoids an early exit on a mismatch.
-              Source code alone cannot guarantee constant execution time in a JavaScript engine.
+              This browser verifier rejects a wrong-length tag before comparison. For a full 16-byte tag it
+              recomputes the expected tag, XORs all 16 byte pairs, and accepts only when the OR of those differences is zero.
+              The lesson demonstrates the fixed loop in the source. It does not measure execution time or establish
+              constant-time behavior in a JavaScript engine.
             </p>
           </div>
         </div>

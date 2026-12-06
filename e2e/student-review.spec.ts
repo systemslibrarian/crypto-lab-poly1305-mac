@@ -123,3 +123,19 @@ test('a late copy reports earlier tag or key data after the inputs change', asyn
   await finishCopy();
   await expect(copyStatus).toHaveText('Earlier key copied to clipboard. The displayed inputs changed.');
 });
+
+test('fixed-length tag comparison is a source-level demonstration', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  const tab = page.getByRole('tab', { name: 'Constant-Time Verification' });
+  await tab.press('Enter');
+  await expect(tab).toBeFocused();
+  const panel = page.getByRole('tabpanel', { name: 'Constant-Time Verification' });
+  await expect(panel).toContainText('rejects a wrong-length tag before comparison');
+  await expect(panel).toContainText('all 16 byte pairs');
+  await expect(panel).toContainText('does not measure execution time');
+  await expect(panel.getByRole('link', { name: 'RFC 8439 §4' })).toHaveAttribute(
+    'href', 'https://www.rfc-editor.org/rfc/rfc8439.html#section-4',
+  );
+  await scan(page, 'fixed-length comparison at 390px');
+});

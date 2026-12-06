@@ -31,7 +31,7 @@ The forgery is real, not staged: the recovery solves `(c₁ − c₂)·r ≡ (t�
 ## Real-World Usage
 
 - **TLS 1.3** — The `TLS_CHACHA20_POLY1305_SHA256` cipher suite uses Poly1305 as the MAC inside its AEAD, protecting every record on connections that negotiate this suite.
-- **WireGuard** — All tunnel packets are authenticated with ChaCha20-Poly1305, relying on Poly1305 for per-packet integrity and authenticity.
+- **WireGuard** — Transport data payloads use ChaCha20-Poly1305. Handshake messages also have separate packet MAC fields. See the [WireGuard protocol](https://www.wireguard.com/protocol/).
 - **OpenSSH** — The `chacha20-poly1305@openssh.com` cipher uses Poly1305 to authenticate both the packet length and payload, replacing the older HMAC-based transport MACs.
 - **NaCl / libsodium `crypto_secretbox`** — The widely deployed `secretbox` construction pairs XSalsa20 encryption with Poly1305 authentication; Keybase, for one, documents its chat message encryption as NaCl's `crypto_secretbox` (XSalsa20, Poly1305).
 - **IETF RFC 8439** — The canonical specification for ChaCha20-Poly1305, referenced by QUIC (RFC 9001), Noise Protocol Framework, and other modern protocols.
