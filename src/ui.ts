@@ -68,6 +68,7 @@ interface UIElements {
   rDecimalDisplay: HTMLParagraphElement;
   clampCompare: HTMLDivElement;
   mathStepsBody: HTMLTableSectionElement;
+  mathStepScope: HTMLParagraphElement;
   reuseMessageOne: HTMLTextAreaElement;
   reuseMessageTwo: HTMLTextAreaElement;
   reuseTagOne: HTMLDivElement;
@@ -250,11 +251,12 @@ function createTemplate(): string {
           <code>r</code>, then reduced mod <code>p</code>.
         </p>
 
+        <p id="math-step-scope" role="status"></p>
         <p class="table-hint">Scroll the table sideways to see every column.</p>
         <div class="table-shell" tabindex="0" role="region" aria-label="Poly1305 accumulator steps, scroll horizontally to see all columns">
           <table class="math-table">
             <caption class="sr-only">
-              First four Poly1305 blocks. Each row shows the block value, then the three stages of the recurrence:
+              Up to four Poly1305 blocks. Each row shows the block value, then the three stages of the recurrence:
               accumulator plus block, that sum times the fixed r, and the result reduced mod p to give the next accumulator.
             </caption>
             <thead>
@@ -274,7 +276,7 @@ function createTemplate(): string {
 
         <p class="section-footnote">
           <strong>r</strong> is the fixed multiplier derived from the first half of the key (shown above as “Clamped r”); it is the same in every row.
-          Showing first 4 blocks only for clarity. Real Poly1305 processes all message blocks sequentially.
+          The table shows up to four blocks. The MAC processes every message block before adding <strong>s</strong>.
         </p>
       </section>
 
@@ -478,6 +480,7 @@ function collectElements(root: HTMLDivElement): UIElements {
     rDecimalDisplay: requireElement(root, '#r-decimal-display'),
     clampCompare: requireElement(root, '#clamp-compare'),
     mathStepsBody: requireElement(root, '#math-steps-body'),
+    mathStepScope: requireElement(root, '#math-step-scope'),
     reuseMessageOne: requireElement(root, '#reuse-message-one'),
     reuseMessageTwo: requireElement(root, '#reuse-message-two'),
     reuseTagOne: requireElement(root, '#reuse-tag-one'),
@@ -590,19 +593,20 @@ function setVerificationEnabled(elements: UIElements, enabled: boolean): void {
 function renderPlaceholderMathRow(elements: UIElements): void {
   elements.mathStepsBody.innerHTML = `
     <tr>
-      <td colspan="7" class="math-empty">Compute a MAC, then click Show Math to inspect the first four Poly1305 blocks.</td>
+      <td colspan="7" class="math-empty">Accumulator steps will appear here.</td>
     </tr>
   `;
 }
 
 function resetMathPanel(elements: UIElements, key: Uint8Array): void {
+  elements.mathStepScope.textContent = 'Click Show Math to inspect the current message blocks.';
   elements.rHexDisplay.textContent = bytesToHex(clampRBytes(key));
   elements.rDecimalDisplay.textContent = 'Run Show Math to compute the accumulator steps for the current message.';
   renderClampCompare(elements, key);
   renderPlaceholderMathRow(elements);
 }
 
-function renderMathRows(elements: UIElements, steps: PolyStep[], key: Uint8Array): void {
+function renderMathRows(elements: UIElements, steps: PolyStep[], key: Uint8Array, totalBlocks: number): void {
   const clampedRHex = bytesToHex(clampRBytes(key));
   const clampedRDecimal = clampR(key.subarray(0, 16)).toString();
 
@@ -611,12 +615,21 @@ function renderMathRows(elements: UIElements, steps: PolyStep[], key: Uint8Array
   renderClampCompare(elements, key);
 
   if (steps.length === 0) {
+    elements.mathStepScope.textContent = 'The empty message has no blocks.';
     elements.mathStepsBody.innerHTML = `
       <tr>
         <td colspan="7" class="math-empty">This message has no bytes, so there are no Poly1305 blocks. The accumulator stays zero and the tag equals the 16-byte pad s (key bytes 16–31).</td>
       </tr>
     `;
     return;
+  }
+
+  if (steps.length < totalBlocks) {
+    elements.mathStepScope.textContent =
+      `Showing the first ${steps.length} of ${totalBlocks} blocks. The last row is an intermediate accumulator. The MAC uses all ${totalBlocks} blocks.`;
+  } else {
+    const count = totalBlocks === 1 ? '1 block' : `all ${totalBlocks} blocks`;
+    elements.mathStepScope.textContent = `Showing ${count}. The last row gives the final accumulator.`;
   }
 
   const rowsHtml = steps
@@ -901,8 +914,10 @@ function wireInteractions(elements: UIElements, state: AppState): void {
 
   elements.showMathButton.addEventListener('click', () => {
     if (!syncPlaygroundKey(elements, state)) return;
-    const steps = computeSteps(elements.messageInput.value, state.key);
-    renderMathRows(elements, steps, state.key);
+    const message = elements.messageInput.value;
+    const steps = computeSteps(message, state.key);
+    const totalBlocks = Math.ceil(utf8ByteLength(message) / SINGLE_BLOCK_MAX_BYTES);
+    renderMathRows(elements, steps, state.key, totalBlocks);
   });
 
   // Editing any reuse/forge message invalidates a prior forgery and refreshes
