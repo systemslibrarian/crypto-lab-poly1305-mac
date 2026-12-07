@@ -239,7 +239,7 @@ function createTemplate(): string {
             </div>
             <div class="mono-block">p = 2^130 - 5</div>
             <p class="math-decimal">1361129467683753853853498429727072845819</p>
-            <p class="panel-copy">The field size. Every add and multiply in the stepper is taken mod this prime.</p>
+            <p class="panel-copy">Each row shows the sum and product before reduction. The last column reduces the product modulo this prime to give the next accumulator.</p>
           </article>
         </div>
 
