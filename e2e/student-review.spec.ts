@@ -1,6 +1,20 @@
 import { expect, test } from '@playwright/test';
 import { scan } from './gate';
 
+test('the reuse lesson makes nonce uniqueness a condition for one-time keys', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('.');
+  const explanation = page.getByText('How the forgery works (the algebra)', { exact: true });
+  await explanation.press('Enter');
+  const note = page.locator('#reuse-aead-nonce');
+  await expect(note).toBeVisible();
+  await expect(note).toContainText('different nonce for every encryption under the same key');
+  await expect(note).toContainText('repeats the Poly1305 key and violates the one-time authentication guarantee');
+  await expect(note.getByRole('link', { name: 'RFC 8439 §2.6' }))
+    .toHaveAttribute('href', 'https://www.rfc-editor.org/rfc/rfc8439.html#section-2.6');
+  await scan(page, 'the nonce allocation note in the reuse disclosure');
+});
+
 test('the Poly1305 reference separates one-time key allocation from protocol checks', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.emulateMedia({ colorScheme: 'light' });

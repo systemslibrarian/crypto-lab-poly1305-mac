@@ -362,8 +362,13 @@ function createTemplate(): string {
             differ by <code>2¹²⁸·(c₁ − c₂)⁻¹ (mod p)</code>, so when the two messages are very close — one byte
             apart, same length — that gap is small enough that several candidates look like valid clamped keys and
             reproduce both tags. Then two pairs genuinely are not enough and this demo says so instead of forging
-            from a guess; a real attacker would capture a third tag. In ChaCha20-Poly1305 none of this arises: a
-            fresh Poly1305 key is derived per nonce, so no two messages ever share one.
+            from a guess; a real attacker would capture a third tag.
+          </p>
+          <p id="reuse-aead-nonce">
+            ChaCha20-Poly1305 derives its one-time authentication key from the encryption key and nonce.
+            Use a different nonce for every encryption under the same key. Repeating the nonce under that
+            key repeats the Poly1305 key and violates the one-time authentication guarantee.
+            See <a href="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.6">RFC 8439 §2.6</a>.
           </p>
         </details>
       </section>
