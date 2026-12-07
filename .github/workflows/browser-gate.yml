@@ -19,9 +19,6 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -61,51 +58,16 @@ jobs:
         run: npm audit
       - run: npm run test:workflow
       - run: npm run test:publisher
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '3e84d283e139511d0f15fc84b91e1b521c54de8f' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/browser-gate.yml" && $2 != ".github/workflows/unit-gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '044dcf528fad5440199bae92739967b4b3120ca8670704d5583c67c317a69fd8'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'This release requires the one reviewed main revision.'
-            exit 1
-          fi
-
-      - name: Standard unit checks
-        if: steps.lesson-scope.outputs.approved != 'true'
+      - name: Poly1305 correctness and source-claim gate
         run: npm test
-      - name: Focused ordinary Poly1305 checks
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run src/mac.test.ts src/a11y.test.ts -t 'RFC 8439 test vector|verifyMAC rejects tampering|key handling|computeMACResult shape|rendered app accessibility'
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Browser claims and accessibility gate
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:e2e
-      - name: Review browser states and artifact checksums
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npx --no-install playwright test --workers=2 e2e/student-review.spec.ts e2e/stepper-coverage.spec.ts -g 'makes nonce uniqueness|reference separates|pending, current|fixed-length tag comparison|stepper'
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          a20e094e97385fbe1320ff8ac3bd68953eb112a37c16b09f17dd2ae23c953d78  dist/assets/index-BOypJlaI.css
-          d0100edc25bef06c02702ac352029282df55295e2c96e28282b1b36ea2dccdbc  dist/assets/index-WLiXjWhr.js
-          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  dist/favicon.svg
-          b83a9909c785de4b4dd1faee54e78564eba5dfd5f0ad1646bd47b1d8d82a2b31  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - name: Replay recorded claim mutations
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:mutations
       - name: Preserve exact mutation evidence
-        if: steps.lesson-scope.outputs.approved != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: poly1305-mac-mutation-evidence-${{ github.sha }}
