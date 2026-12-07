@@ -224,8 +224,10 @@ function createTemplate(): string {
                 carry overflow. Bernstein describes it as sacrificing a little security to simplify and accelerate
                 implementations &mdash; and that is the honest direction of the trade. Zeroing 22 bits shrinks
                 <code>r</code>'s space from 2<sup>128</sup> to 2<sup>106</sup>, which is exactly where the
-                2<sup>106</sup> in Poly1305's forgery bound comes from. Highlighted nibbles below are the bits
-                clamping zeroes:
+                2<sup>106</sup> in Poly1305's forgery bound comes from. The highlighted boxes mark whole bytes.
+                With byte indices starting at zero, clear the high four bits in bytes 3, 7, 11 and 15
+                (mask <code>0x0f</code>), and the low two bits in bytes 4, 8 and 12
+                (mask <code>0xfc</code>). The outline marks bytes whose values actually changed.
               </p>
               <div class="clamp-compare" id="clamp-compare" role="region" aria-label="Key bytes before and after clamping" tabindex="0"></div>
             </details>

@@ -789,8 +789,7 @@ button:disabled {
 }
 
 .clamp-byte--masked {
-  /* Dark ink on the amber accent — high contrast in both themes; marks the
-     nibbles clamping forces to zero. Bold + label keep it non-color-reliant. */
+  /* Mark full bytes affected by the clamp. The glossary lists the specific bits. */
   background: var(--accent-3);
   color: #1d1824;
   font-weight: 700;

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { scan } from './gate';
 
 /**
  * Functional regression gate for the Poly1305 MAC demo.
@@ -114,11 +115,19 @@ test.afterEach(() => {
 });
 
 test('the key, its clamped r, and the clamp comparison agree', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
   const keyHex = await text(page, '#key-display');
   const { clampedHex } = keyHalves(keyHex);
 
   // The "Clamped r" panel is populated at mount from the real key, not a stub.
   expect(await text(page, '#r-hex-display')).toBe(clampedHex);
+
+  await page.getByText('What is clamping?', { exact: true }).click();
+  const explanation = page.locator('.inline-glossary-copy');
+  await expect(explanation).toContainText('high four bits in bytes 3, 7, 11 and 15 (mask 0x0f)');
+  await expect(explanation).toContainText('low two bits in bytes 4, 8 and 12 (mask 0xfc)');
+  await expect(explanation).toContainText('highlighted boxes mark whole bytes');
+  await expect(explanation).toContainText('outline marks bytes whose values actually changed');
 
   const lines = page.locator('#clamp-compare .clamp-line');
   await expect(lines).toHaveCount(2);
@@ -127,12 +136,18 @@ test('the key, its clamped r, and the clamp comparison agree', async ({ page }) 
   expect(before.join('')).toBe(keyHex.slice(0, 32));
   expect(after.join('')).toBe(clampedHex);
 
+  const markedBytes = await lines.nth(0).locator('.clamp-byte').evaluateAll(
+    (bytes) => bytes.flatMap((byte, index) => byte.classList.contains('clamp-byte--masked') ? [index] : []),
+  );
+  expect(markedBytes).toEqual([3, 4, 7, 8, 11, 12, 15]);
+
   // Every byte the "after" line marks as changed really did change, and every
   // byte it leaves alone really is unchanged.
   const changed = await lines.nth(1).locator('.clamp-byte--changed').allTextContents();
   const reallyChanged = before.filter((b, i) => b !== after[i]);
   expect(changed).toEqual(after.filter((b, i) => b !== before[i]));
   expect(changed).toHaveLength(reallyChanged.length);
+  await scan(page, 'expanded clamping glossary at 390px');
 });
 
 test('computing a MAC fills the tag grid and hex with the same 16 bytes', async ({ page }) => {
