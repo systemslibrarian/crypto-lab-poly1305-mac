@@ -38,15 +38,49 @@ test('the stepper labels a UTF-8 prefix and retires its coverage on edits', asyn
 
   await input.fill('x'.repeat(63) + 'é');
   await expect(rows).toHaveCount(0);
-  await expect(scope).toHaveText('Click Show Math to inspect the current message blocks.');
+  await expect(scope).toHaveText('Generate a fresh key to inspect these message blocks.');
+  await expect(showMath).toBeDisabled();
+  await page.locator('#generate-key-button').click();
   await showMath.click();
   await expect(rows).toHaveCount(4);
   await expect(scope).toContainText('Showing the first 4 of 5 blocks.');
   await expect(scope).toContainText('The MAC uses all 5 blocks.');
 
   await input.fill('');
+  await page.locator('#generate-key-button').click();
   await showMath.click();
   await expect(rows).toHaveCount(0);
   await expect(scope).toHaveText('The empty message has no blocks.');
   await expect(page.locator('#math-steps-body')).toContainText('tag equals the 16-byte pad');
+});
+
+test('showing keyed math reserves the key for the current message bytes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('.');
+  const input = page.locator('#message-input');
+  const show = page.getByRole('button', { name: 'Show Math' });
+  const compute = page.getByRole('button', { name: 'Compute MAC' });
+  const status = page.locator('#message-key-status');
+  const tag = page.locator('#tag-hex-display');
+
+  await input.fill('one classroom message');
+  await show.click();
+  await expect(tag).toHaveText('Awaiting MAC');
+  await expect(status).toContainText('reserved for these message bytes');
+  await input.fill('different classroom message');
+  await expect(page.locator('#math-steps-body .math-row')).toHaveCount(0);
+  await expect(status).toContainText('Generate a new key');
+  await expect(show).toBeDisabled();
+  await expect(compute).toBeDisabled();
+
+  await input.fill('one classroom message');
+  await expect(show).toBeEnabled();
+  await expect(compute).toBeEnabled();
+  await compute.click();
+  await expect(tag).toHaveText(/^[0-9A-F]{32}$/);
+
+  await input.fill('different classroom message');
+  await page.locator('#generate-key-button').click();
+  await expect(compute).toBeEnabled();
+  await expect(show).toBeEnabled();
 });

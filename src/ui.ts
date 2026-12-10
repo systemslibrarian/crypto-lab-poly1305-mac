@@ -40,7 +40,7 @@ interface ReusePair {
 interface AppState {
   key: Uint8Array;
   macResult: MACResult | null;
-  authenticatedBytes: string | null;
+  reservedMessageBytes: string | null;
   keyUsedInReuseExercise: boolean;
   // The two genuine single-block pairs the sender signed under one key, and the
   // key (r, s) an attacker recovers from them. Populated by "Sign Both Messages".
@@ -750,9 +750,9 @@ function playgroundBytes(elements: UIElements): string {
 }
 
 function syncPlaygroundKey(elements: UIElements, state: AppState): boolean {
-  const used = state.authenticatedBytes !== null;
+  const used = state.reservedMessageBytes !== null;
   const needsFreshKey = state.keyUsedInReuseExercise ||
-    (used && state.authenticatedBytes !== playgroundBytes(elements));
+    (used && state.reservedMessageBytes !== playgroundBytes(elements));
   elements.computeMacButton.disabled = needsFreshKey;
   elements.showMathButton.disabled = needsFreshKey;
   elements.messageStatus.textContent = state.keyUsedInReuseExercise
@@ -762,6 +762,9 @@ function syncPlaygroundKey(elements: UIElements, state: AppState): boolean {
     : used
       ? 'This key is reserved for these message bytes.'
       : 'Ready to authenticate one message with this key.';
+  if (needsFreshKey) {
+    elements.mathStepScope.textContent = 'Generate a fresh key to inspect these message blocks.';
+  }
   return !needsFreshKey;
 }
 
@@ -844,7 +847,7 @@ function wireTabs(elements: UIElements): void {
 function computeAndRenderMAC(elements: UIElements, state: AppState): void {
   if (!syncPlaygroundKey(elements, state)) return;
   const result = computeMACResult(elements.messageInput.value, state.key);
-  state.authenticatedBytes = playgroundBytes(elements);
+  state.reservedMessageBytes = playgroundBytes(elements);
   state.macResult = result;
   syncPlaygroundKey(elements, state);
   renderTagDisplays(elements, result.tag);
@@ -858,7 +861,7 @@ function computeAndRenderMAC(elements: UIElements, state: AppState): void {
 function wireInteractions(elements: UIElements, state: AppState): void {
   elements.generateKeyButton.addEventListener('click', () => {
     state.key = generateKey();
-    state.authenticatedBytes = null;
+    state.reservedMessageBytes = null;
     state.keyUsedInReuseExercise = false;
     state.reusePairOne = null;
     state.reusePairTwo = null;
@@ -923,6 +926,9 @@ function wireInteractions(elements: UIElements, state: AppState): void {
     if (!syncPlaygroundKey(elements, state)) return;
     const message = elements.messageInput.value;
     const steps = computeSteps(message, state.key);
+    // The stepper evaluates the same keyed accumulator as the MAC.
+    state.reservedMessageBytes = playgroundBytes(elements);
+    syncPlaygroundKey(elements, state);
     const totalBlocks = Math.ceil(utf8ByteLength(message) / SINGLE_BLOCK_MAX_BYTES);
     renderMathRows(elements, steps, state.key, totalBlocks);
   });
@@ -1083,7 +1089,7 @@ export function mountApp(target: HTMLDivElement): void {
   const state: AppState = {
     key: generateKey(),
     macResult: null,
-    authenticatedBytes: null,
+    reservedMessageBytes: null,
     keyUsedInReuseExercise: false,
     reusePairOne: null,
     reusePairTwo: null,
