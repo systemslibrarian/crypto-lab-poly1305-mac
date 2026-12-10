@@ -404,8 +404,10 @@ function createTemplate(): string {
             <p>
               ChaCha20-Poly1305 derives the Poly1305 key from the encryption key and nonce. Use a unique nonce for
               each encryption under the same key and verify the full authentication tag before accepting the plaintext.
-              The protocol also defines the associated data and replay handling. For standalone Poly1305, supply a
-              one-time key for each distinct message. See <a href="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.8">RFC 8439 §2.8</a>.
+              The surrounding protocol chooses the associated data and enforces replay protection. A valid tag can
+              also accompany a message the recipient has already accepted. For standalone Poly1305, supply a one-time key
+              for each distinct message. See <a href="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.8">RFC 8439 §2.8</a>
+              and <a href="https://www.rfc-editor.org/rfc/rfc5116.html#section-1.2">RFC 5116 §1.2</a>.
             </p>
           </div>
 

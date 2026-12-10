@@ -23,7 +23,10 @@ test('the Poly1305 reference separates one-time key allocation from protocol che
   const panel = page.getByRole('tabpanel', { name: 'What Poly1305 Is' });
   await expect(panel).toContainText('unique nonce for each encryption under the same key');
   await expect(panel).toContainText('verify the full authentication tag before accepting the plaintext');
-  await expect(panel).toContainText('associated data and replay handling');
+  await expect(panel).toContainText('The surrounding protocol chooses the associated data and enforces replay protection');
+  await expect(panel).toContainText('A valid tag can also accompany a message the recipient has already accepted');
+  await expect(panel.getByRole('link', { name: 'RFC 5116 §1.2' }))
+    .toHaveAttribute('href', 'https://www.rfc-editor.org/rfc/rfc5116.html#section-1.2');
   await expect(panel.getByRole('link', { name: 'RFC 8439 §2.8' }))
     .toHaveAttribute('href', 'https://www.rfc-editor.org/rfc/rfc8439.html#section-2.8');
   await scan(page, 'Poly1305 reference and protocol responsibilities');
