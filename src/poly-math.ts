@@ -102,6 +102,10 @@ export function computeSteps(message: string, key: Uint8Array): PolyStep[] {
 	return steps;
 }
 
+export function finalizeAccumulator(accumulator: bigint, pad: Uint8Array): Uint8Array {
+	return bigIntToLittleEndian16((accumulator + littleEndianBytesToBigInt(pad)) % TWO_POW_128);
+}
+
 // ---------------------------------------------------------------------------
 // Key-reuse forgery
 //

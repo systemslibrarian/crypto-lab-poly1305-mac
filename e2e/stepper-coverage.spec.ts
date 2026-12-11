@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { scan } from './gate';
 
 test('the stepper distinguishes the unreduced product from the RFC vector accumulator', async ({ page }) => {
   await page.addInitScript(() => {
@@ -83,4 +84,43 @@ test('showing keyed math reserves the key for the current message bytes', async 
   await page.locator('#generate-key-button').click();
   await expect(compute).toBeEnabled();
   await expect(show).toBeEnabled();
+});
+
+test('the stepper displays the final tag only for a complete current calculation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.addInitScript(() => {
+    const original = crypto.getRandomValues.bind(crypto);
+    const fixture = '85d6be7857556d337f4452fe42d506a80103808afb0db2fd4abff6af4149f51b';
+    crypto.getRandomValues = ((view: Uint8Array) => {
+      if (!(view instanceof Uint8Array) || view.length !== 32) return original(view);
+      view.set(fixture.match(/../g)!.map(byte => Number.parseInt(byte, 16)));
+      return view;
+    }) as typeof crypto.getRandomValues;
+  });
+  await page.goto('.');
+  const input = page.getByRole('textbox', { name: 'Message to authenticate' });
+  const show = page.getByRole('button', { name: 'Show Math' });
+  const final = page.locator('#math-final');
+  const generate = page.getByRole('button', { name: 'Generate New Key' });
+
+  await input.fill('Cryptographic Forum Research Group');
+  await show.press('Enter');
+  await expect(final).toContainText('A8061DC1305136C6C22B8BAF0C0127A9');
+  await expect(final).toContainText('mod 2¹²⁸');
+  await scan(page, 'the worked final tag at 390px');
+  await expect(page.locator('#tag-hex-display')).toHaveText('Awaiting MAC');
+  await page.getByRole('button', { name: 'Compute MAC' }).click();
+  await expect(page.locator('#tag-hex-display')).toHaveText('A8061DC1305136C6C22B8BAF0C0127A9');
+
+  await input.fill('');
+  await expect(final).toBeEmpty();
+  await generate.click();
+  await show.click();
+  await expect(final).toContainText('0103808AFB0DB2FD4ABFF6AF4149F51B');
+
+  await input.fill('x'.repeat(63) + 'é');
+  await generate.click();
+  await show.click();
+  await expect(page.locator('#math-step-scope')).toContainText('first 4 of 5 blocks');
+  await expect(final).toBeEmpty();
 });

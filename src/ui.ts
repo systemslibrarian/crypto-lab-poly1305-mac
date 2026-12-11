@@ -10,6 +10,7 @@ import {
 import {
   clampR,
   computeSteps,
+  finalizeAccumulator,
   forgeTag,
   recoverKeyCandidates,
   selectUniqueCandidate,
@@ -69,6 +70,7 @@ interface UIElements {
   clampCompare: HTMLDivElement;
   mathStepsBody: HTMLTableSectionElement;
   mathStepScope: HTMLParagraphElement;
+  mathFinal: HTMLParagraphElement;
   reuseMessageOne: HTMLTextAreaElement;
   reuseMessageTwo: HTMLTextAreaElement;
   reuseTagOne: HTMLDivElement;
@@ -276,8 +278,11 @@ function createTemplate(): string {
 
         <p class="section-footnote">
           <strong>r</strong> is the fixed multiplier derived from the first half of the key (shown above as “Clamped r”); it is the same in every row.
-          The table shows up to four blocks. The MAC processes every message block before adding <strong>s</strong>.
+          The table shows up to four blocks. After processing every message block, read the last 16 key bytes
+          as the little-endian integer <strong>s</strong>. Reduce <code>(acc + s) mod 2¹²⁸</code> and write that
+          integer as 16 bytes, least significant byte first, to get the tag.
         </p>
+        <p class="section-footnote" id="math-final"></p>
       </section>
 
       <section class="lab-section" aria-labelledby="reuse-heading">
@@ -488,6 +493,7 @@ function collectElements(root: HTMLDivElement): UIElements {
     clampCompare: requireElement(root, '#clamp-compare'),
     mathStepsBody: requireElement(root, '#math-steps-body'),
     mathStepScope: requireElement(root, '#math-step-scope'),
+    mathFinal: requireElement(root, '#math-final'),
     reuseMessageOne: requireElement(root, '#reuse-message-one'),
     reuseMessageTwo: requireElement(root, '#reuse-message-two'),
     reuseTagOne: requireElement(root, '#reuse-tag-one'),
@@ -611,6 +617,7 @@ function resetMathPanel(elements: UIElements, key: Uint8Array): void {
   elements.rDecimalDisplay.textContent = 'Run Show Math to compute the accumulator steps for the current message.';
   renderClampCompare(elements, key);
   renderPlaceholderMathRow(elements);
+  elements.mathFinal.textContent = '';
 }
 
 function renderMathRows(elements: UIElements, steps: PolyStep[], key: Uint8Array, totalBlocks: number): void {
@@ -620,6 +627,14 @@ function renderMathRows(elements: UIElements, steps: PolyStep[], key: Uint8Array
   elements.rHexDisplay.textContent = clampedRHex;
   elements.rDecimalDisplay.textContent = clampedRDecimal;
   renderClampCompare(elements, key);
+
+  if (steps.length === totalBlocks) {
+    const accumulator = BigInt(steps.at(-1)?.accumulatorAfter ?? '0');
+    const pad = key.subarray(16, 32);
+    const tag = finalizeAccumulator(accumulator, pad);
+    elements.mathFinal.textContent =
+      `Final tag: (${accumulator} + ${tagBytesToInteger(pad)}) mod 2¹²⁸, encoded as ${bytesToHex(tag)}.`;
+  }
 
   if (steps.length === 0) {
     elements.mathStepScope.textContent = 'The empty message has no blocks.';
