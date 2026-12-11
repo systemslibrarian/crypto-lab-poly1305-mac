@@ -1,66 +1,48 @@
+# Deploy the static Vite build to GitHub Pages.
 name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
+  # Do not interrupt a main publication after it has started.
   cancel-in-progress: false
+
 jobs:
+  # Both halves of the gate, each called rather than copied: this one and
+  # the browser-gate.yml call in `build` below. deploy waits on both.
+  test:
+    uses: ./.github/workflows/unit-gate.yml
+
+  # Source executes only in the reusable read-only gate. Pages and OIDC write
+  # authority is isolated to the no-checkout deployment job below.
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Verify the authorized reviewed source
-        run: |
-          set -euo pipefail
-          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" = '0bd694a50d4d5192c94dfae74144c119984727d0' ]]
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/pages.yml" && $2 != ".github/workflows/ci.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = '104db0beb6b318470506fcd2ead5ceaa3efa519bcba20b6b640315eee85dcccf'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - name: Verify the reviewed classroom paths
-        run: |
-          set -euo pipefail
-          npm run test:publisher
-          npx vitest run src/mac.test.ts src/a11y.test.ts -t 'computes the documented tag|clamps r to the documented value|verifies the genuine|fails when|generates a fresh|rejects keys|rejects values|returns the tag|has no axe-core violations|exposes a single h1'
-          npm run build
-          npx playwright install chromium
-          npx playwright test e2e/stepper-coverage.spec.ts e2e/student-review.spec.ts --project=chromium --workers=2 -g 'the stepper|showing keyed math|pending, current and edited|fixed-length tag comparison|a late copy|reuse panels distinguish|reference separates'
-      - name: Verify the exact Pages artifact
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          a20e094e97385fbe1320ff8ac3bd68953eb112a37c16b09f17dd2ae23c953d78  dist/assets/index-BOypJlaI.css
-          e7ce5812f41dafc11dc845d8457f275313f68141ddfb6a2b6c4e45e84970867f  dist/assets/index-BzmDLAS-.js
-          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  dist/favicon.svg
-          8a0229c2588f63a16761cbde39ca5a31bf8f6e45945a551b3b19262dca1db2a0  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
-      - name: Record reviewed release provenance
-        run: jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
-        with:
-          path: dist
+    uses: ./.github/workflows/browser-gate.yml
+    with:
+      upload_pages_artifact: true
+
   deploy:
-    needs: build
+    needs: [build, test]
+    # There is one path now, so this is one condition: both gate jobs green.
+    # It used to accept either the ordinary pair OR a `reviewed` job that
+    # replaced them, which is how a push could publish without them.
+    if: >-
+      always() && !cancelled() &&
+      needs.build.result == 'success' && needs.test.result == 'success'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
