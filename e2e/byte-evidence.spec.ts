@@ -12,10 +12,15 @@ test('the MAC lesson shows the appended byte and scopes the polynomial bound', a
     `Added 0x20 (space). UTF-8 length: ${length} → ${length + 1} bytes.`,
   );
   await page.locator('#compute-mac-button').click();
+  const originalTag = await page.locator('#tag-hex-display').innerText();
+  await expect(page.locator('#verify-original-button')).toHaveAccessibleDescription(
+    /tag matches these message bytes under this key.*separate replay check/,
+  );
   await page.locator('#verify-original-button').click();
   await expect(page.locator('#verify-original-status')).toHaveText('VALID');
   await page.locator('#verify-message-button').click();
   await expect(page.locator('#verify-message-status')).toHaveText('INVALID');
+  await expect(page.locator('#tag-hex-display')).toHaveText(originalTag);
   await expect.soft(page.locator('.stepper-intro')).toContainText('message length and an independent one-time pad');
   await expect.soft(page.locator('.reuse-intro')).toContainText('can leave multiple candidates');
   await scan(page, 'visible UTF-8 evidence at 390px');

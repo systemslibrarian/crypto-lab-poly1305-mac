@@ -173,8 +173,8 @@ function createTemplate(): string {
         <div class="scenario-grid">
           <article class="scenario-card">
             <h3>Scenario 1 — Verify Original</h3>
-            <p class="scenario-copy">Run verification against the unchanged message and tag.</p>
-            <button class="action-button" type="button" id="verify-original-button" disabled>Verify Original</button>
+            <p class="scenario-copy" id="verify-original-scope">VALID means the tag matches these message bytes under this key. The receiving protocol needs a separate replay check to tell whether it already accepted these bytes.</p>
+            <button class="action-button" type="button" id="verify-original-button" aria-describedby="verify-original-scope" disabled>Verify Original</button>
             <p class="scenario-status" id="verify-original-status" role="status" aria-live="polite" aria-atomic="true">Awaiting MAC</p>
           </article>
 
@@ -183,6 +183,7 @@ function createTemplate(): string {
             <p class="scenario-copy">Modified message shown below: original plus a single trailing space.</p>
             <div class="preview-block" id="tampered-message-display"></div>
             <p class="scenario-copy" id="tampered-byte-summary"></p>
+            <p class="scenario-copy">This check compares the original tag with the changed bytes and reveals only the verdict.</p>
             <button class="action-button" type="button" id="verify-message-button" disabled>Verify Tampered Message</button>
             <p class="scenario-status" id="verify-message-status" role="status" aria-live="polite" aria-atomic="true">Awaiting MAC</p>
           </article>

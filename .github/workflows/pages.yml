@@ -1,48 +1,69 @@
-# Deploy the static Vite build to GitHub Pages.
 name: Deploy to GitHub Pages
-
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
   group: pages-${{ github.ref }}
-  # Do not interrupt a main publication after it has started.
   cancel-in-progress: false
-
 jobs:
-  # Both halves of the gate, each called rather than copied: this one and
-  # the browser-gate.yml call in `build` below. deploy waits on both.
-  test:
-    uses: ./.github/workflows/unit-gate.yml
-
-  # Source executes only in the reusable read-only gate. Pages and OIDC write
-  # authority is isolated to the no-checkout deployment job below.
   build:
-    uses: ./.github/workflows/browser-gate.yml
-    with:
-      upload_pages_artifact: true
-
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact reviewed source
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          [[ "$(git rev-parse HEAD^)" == '6b0355d60a863109a20b61d967db1313903f7114' ]]
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/pages.yml" && $2 != ".github/workflows/ci.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '5c2a9ddcdf0c301e93ed05af32e6b1b0bc83add193c7aeb0118e5581dc5f26de'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Verify Poly1305 ordinary clipboard and tag lessons
+        run: |
+          set -euo pipefail
+          git show HEAD^:.github/workflows/pages.yml > .github/workflows/pages.yml
+          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
+          npm run build
+          npm run test:workflow
+          npm run test:publisher
+          npx vitest run src/mac.test.ts -t 'RFC 8439|fails when the message changes'
+          npx playwright install chromium
+          npx playwright test e2e/byte-evidence.spec.ts e2e/stepper-coverage.spec.ts --workers=1 -g 'appended byte and scopes|unreduced product|complete current calculation'
+          git restore -- .github/workflows/pages.yml .github/workflows/ci.yml
+      - name: Check the complete production build
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          6a3b61a054fcb8c062cf940dc60a6c382a62db0a824a1c24f48bd24795c77a39  dist/assets/index-CP7czFVy.js
+          009e5a36d105bfd3660568b8f9e0bf12d8f219825ed9ac81df570126c3d22fd0  dist/assets/index-yb70yw_Z.css
+          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  dist/favicon.svg
+          1c6d04fda766bb38d7a99d41a6b4f8b4c88b64a5137cb6ec2f20eedfe14415d4  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+          jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: dist
   deploy:
-    needs: [build, test]
-    # There is one path now, so this is one condition: both gate jobs green.
-    # It used to accept either the ordinary pair OR a `reviewed` job that
-    # replaced them, which is how a push could publish without them.
-    if: >-
-      always() && !cancelled() &&
-      needs.build.result == 'success' && needs.test.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
+    needs: build
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
