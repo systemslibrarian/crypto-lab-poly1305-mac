@@ -36,7 +36,12 @@ test('student review: pending, current and edited tags have accessible feedback'
   await page.setViewportSize({ width: 390, height: 850 });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: async (value: string) => { document.body.dataset.copied = value; } },
+      value: {
+        writeText: async (value: string) => {
+          if (value.length === 64) throw new Error('Clipboard unavailable');
+          document.body.dataset.copied = value;
+        },
+      },
     });
   });
   await page.goto('./');
@@ -45,6 +50,13 @@ test('student review: pending, current and edited tags have accessible feedback'
   await expect(page.locator('#tag-hex-display')).toHaveText('Awaiting MAC');
   await scan(page, 'pending at 390px');
 
+  const copyKey = page.getByRole('button', { name: 'Copy key' });
+  const keyStatus = page.getByRole('status').and(page.locator('#copy-key-status'));
+  await copyKey.click();
+  await expect(keyStatus).toHaveText('Could not copy key to clipboard.');
+  await expect(keyStatus).toBeInViewport();
+  await expect(copyKey).toHaveText('Copy');
+
   await page.locator('#message-input').fill('');
   await page.locator('#compute-mac-button').click();
   const key = (await page.locator('#key-display').textContent())!.trim();
@@ -52,12 +64,15 @@ test('student review: pending, current and edited tags have accessible feedback'
   await copy.click();
   await expect(page.locator('body')).toHaveAttribute('data-copied', key.slice(32));
   await expect(copy).toHaveText('Copy');
-  await expect(page.locator('#copy-announcer')).toHaveText('Tag copied to clipboard.');
+  const tagStatus = page.getByRole('status').and(page.locator('#copy-tag-status'));
+  await expect(tagStatus).toHaveText('Tag copied to clipboard.');
+  await expect(tagStatus).toBeInViewport();
   await scan(page, 'current at 390px');
 
   await page.locator('#message-input').fill('e\u0301');
   await expect(page.locator('#tag-hex-display')).toHaveText('Awaiting MAC');
   await expect(copy).toBeDisabled();
+  await expect(tagStatus).toBeEmpty();
   await expect(page.locator('#compute-mac-button')).toBeDisabled();
   await scan(page, 'fresh key required at 390px');
 });
@@ -122,7 +137,8 @@ test('a late copy reports earlier tag or key data after the inputs change', asyn
   });
   await page.goto('./');
   const message = page.getByRole('textbox', { name: 'Message to authenticate' });
-  const copyStatus = page.locator('#copy-announcer');
+  const tagStatus = page.locator('#copy-tag-status');
+  const keyStatus = page.locator('#copy-key-status');
   const finishCopy = () => page.evaluate(() => document.dispatchEvent(new Event('finish-copy')));
 
   await message.fill('class sample');
@@ -132,7 +148,7 @@ test('a late copy reports earlier tag or key data after the inputs change', asyn
   await expect(page.locator('body')).toHaveAttribute('data-pending-copy', tag);
   await message.fill('new class sample');
   await finishCopy();
-  await expect(copyStatus).toHaveText('Earlier tag copied to clipboard. The displayed inputs changed.');
+  await expect(tagStatus).toHaveText('Earlier tag copied to clipboard. The displayed inputs changed.');
   await expect(page.getByRole('button', { name: 'Copy tag' })).toBeDisabled();
 
   const key = (await page.locator('#key-display').textContent())!;
@@ -140,7 +156,7 @@ test('a late copy reports earlier tag or key data after the inputs change', asyn
   await expect(page.locator('body')).toHaveAttribute('data-pending-copy', key);
   await page.getByRole('button', { name: 'Generate New Key' }).click();
   await finishCopy();
-  await expect(copyStatus).toHaveText('Earlier key copied to clipboard. The displayed inputs changed.');
+  await expect(keyStatus).toHaveText('Earlier key copied to clipboard. The displayed inputs changed.');
 });
 
 test('fixed-length tag comparison is a source-level demonstration', async ({ page }) => {

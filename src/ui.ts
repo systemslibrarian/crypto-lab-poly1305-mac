@@ -93,7 +93,8 @@ interface UIElements {
   computeReuseButton: HTMLButtonElement;
   tabButtons: HTMLButtonElement[];
   tabPanels: HTMLElement[];
-  copyAnnouncer: HTMLDivElement;
+  copyKeyStatus: HTMLParagraphElement;
+  copyTagStatus: HTMLParagraphElement;
 }
 
 function createTemplate(): string {
@@ -130,7 +131,10 @@ function createTemplate(): string {
         <div class="playground-grid">
           <article class="panel-card">
             <div class="panel-header">
-              <h3>Key</h3>
+              <div>
+                <h3>Key</h3>
+                <p class="panel-copy copy-status" id="copy-key-status" role="status"></p>
+              </div>
               <button class="ghost-button" type="button" id="copy-key-button" aria-label="Copy key">Copy</button>
             </div>
             <p class="panel-copy">32-byte classroom key. Use a fresh key for each different message. The reuse exercise uses this same key and retires it from the playground.</p>
@@ -151,6 +155,7 @@ function createTemplate(): string {
               <div>
                 <h3>Authentication Tag</h3>
                 <p class="panel-copy">128-bit tag (16 bytes)</p>
+                <p class="panel-copy copy-status" id="copy-tag-status" role="status"></p>
               </div>
               <button class="ghost-button" type="button" id="copy-tag-button" aria-label="Copy tag" disabled>Copy</button>
             </div>
@@ -452,7 +457,6 @@ function createTemplate(): string {
         </div>
       </section>
 
-      <div class="sr-only" id="copy-announcer" role="status" aria-live="polite"></div>
     </main>
 <footer style="margin-top:3rem;padding:2rem 1rem;border-top:1px solid rgba(128,128,128,.25);text-align:center;font-size:.85rem;line-height:1.9;font-family:ui-monospace,Menlo,Consolas,monospace">
   <div><strong>Related demos:</strong> <a href="https://systemslibrarian.github.io/crypto-lab-mac-race/" class="footer-link">mac-race</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/" class="footer-link">chacha20-stream</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/" class="footer-link">aes-modes</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-nonce-guard/" class="footer-link">nonce-guard</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-babel-hash/" class="footer-link">babel-hash</a></div>
@@ -516,7 +520,8 @@ function collectElements(root: HTMLDivElement): UIElements {
     computeReuseButton: requireElement(root, '#compute-reuse-button'),
     tabButtons: Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tab]')),
     tabPanels: Array.from(root.querySelectorAll<HTMLElement>('[data-panel]')),
-    copyAnnouncer: requireElement(root, '#copy-announcer'),
+    copyKeyStatus: requireElement(root, '#copy-key-status'),
+    copyTagStatus: requireElement(root, '#copy-tag-status'),
   };
 }
 
@@ -785,7 +790,8 @@ function syncPlaygroundKey(elements: UIElements, state: AppState): boolean {
 
 function clearComputedOutputs(elements: UIElements, state: AppState): void {
   state.macResult = null;
-  elements.copyAnnouncer.textContent = '';
+  elements.copyKeyStatus.textContent = '';
+  elements.copyTagStatus.textContent = '';
   renderTagDisplays(elements, null);
   setVerificationEnabled(elements, false);
   setStatus(elements.verifyOriginalStatus, 'Awaiting MAC', 'pending');
@@ -798,7 +804,7 @@ function clearComputedOutputs(elements: UIElements, state: AppState): void {
 
 async function copyText(
   text: string,
-  announcer: HTMLDivElement,
+  announcer: HTMLParagraphElement,
   label: 'Key' | 'Tag',
   isCurrent: () => boolean,
 ): Promise<void> {
@@ -888,13 +894,13 @@ function wireInteractions(elements: UIElements, state: AppState): void {
 
   elements.copyKeyButton.addEventListener('click', async () => {
     const key = state.key;
-    await copyText(bytesToHex(key), elements.copyAnnouncer, 'Key', () => state.key === key);
+    await copyText(bytesToHex(key), elements.copyKeyStatus, 'Key', () => state.key === key);
   });
 
   elements.copyTagButton.addEventListener('click', async () => {
     const result = state.macResult;
     if (!result) return;
-    await copyText(result.tagHex, elements.copyAnnouncer, 'Tag', () => state.macResult === result);
+    await copyText(result.tagHex, elements.copyTagStatus, 'Tag', () => state.macResult === result);
   });
 
   elements.messageInput.addEventListener('input', () => {

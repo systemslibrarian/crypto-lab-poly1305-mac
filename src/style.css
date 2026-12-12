@@ -330,6 +330,10 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+.copy-status:empty {
+  margin: 0;
+}
+
 .action-button,
 .ghost-button,
 .tab-button {
