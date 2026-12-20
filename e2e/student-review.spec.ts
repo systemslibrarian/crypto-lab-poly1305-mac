@@ -46,8 +46,12 @@ test('student review: pending, current and edited tags have accessible feedback'
   });
   await page.goto('./');
   const copy = page.getByRole('button', { name: 'Copy tag' });
+  const computedStatus = page.getByRole('status').and(page.locator('#message-key-status'));
+  const tagHex = page.locator('#tag-hex-display');
   await expect(copy).toBeDisabled();
-  await expect(page.locator('#tag-hex-display')).toHaveText('Awaiting MAC');
+  await expect(tagHex).toHaveText('Awaiting MAC');
+  await expect(tagHex.and(page.getByRole('status'))).toHaveCount(0);
+  await expect(computedStatus).toHaveText('Ready to authenticate one message with this key.');
   await scan(page, 'pending at 390px');
 
   const copyKey = page.getByRole('button', { name: 'Copy key' });
@@ -58,9 +62,10 @@ test('student review: pending, current and edited tags have accessible feedback'
   await expect(copyKey).toHaveText('Copy');
 
   await page.locator('#message-input').fill('');
-  await page.locator('#compute-mac-button').click();
+  await page.locator('#compute-mac-button').press('Enter');
   const key = (await page.locator('#key-display').textContent())!.trim();
-  await expect(page.locator('#tag-hex-display')).toHaveText(key.slice(32));
+  await expect(tagHex).toHaveText(key.slice(32));
+  await expect(computedStatus).toHaveText('Tag computed. This key is reserved for these message bytes.');
   await copy.click();
   await expect(page.locator('body')).toHaveAttribute('data-copied', key.slice(32));
   await expect(copy).toHaveText('Copy');
@@ -70,7 +75,8 @@ test('student review: pending, current and edited tags have accessible feedback'
   await scan(page, 'current at 390px');
 
   await page.locator('#message-input').fill('e\u0301');
-  await expect(page.locator('#tag-hex-display')).toHaveText('Awaiting MAC');
+  await expect(tagHex).toHaveText('Awaiting MAC');
+  await expect(computedStatus).toHaveText('Generate a new key before authenticating these changed message bytes.');
   await expect(copy).toBeDisabled();
   await expect(tagStatus).toBeEmpty();
   await expect(page.locator('#compute-mac-button')).toBeDisabled();

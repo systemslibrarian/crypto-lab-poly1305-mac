@@ -166,7 +166,7 @@ function createTemplate(): string {
               <span class="tag-legend-ends"><span>0x00</span><span>0xFF</span></span>
               Hover a square for its exact value.
             </p>
-            <div class="mono-inline mono-hex" id="tag-hex-display" role="status"></div>
+            <div class="mono-inline mono-hex" id="tag-hex-display"></div>
           </article>
         </div>
 
@@ -776,13 +776,18 @@ function syncPlaygroundKey(elements: UIElements, state: AppState): boolean {
     (used && state.reservedMessageBytes !== playgroundBytes(elements));
   elements.computeMacButton.disabled = needsFreshKey;
   elements.showMathButton.disabled = needsFreshKey;
-  elements.messageStatus.textContent = state.keyUsedInReuseExercise
+  const messageStatus = state.keyUsedInReuseExercise
     ? 'Generate a new key. The classroom reuse exercise used this key.'
     : needsFreshKey
     ? 'Generate a new key before authenticating these changed message bytes.'
+    : state.macResult
+      ? 'Tag computed. This key is reserved for these message bytes.'
     : used
       ? 'This key is reserved for these message bytes.'
       : 'Ready to authenticate one message with this key.';
+  if (elements.messageStatus.textContent !== messageStatus) {
+    elements.messageStatus.textContent = messageStatus;
+  }
   if (needsFreshKey) {
     elements.mathStepScope.textContent = 'Generate a fresh key to inspect these message blocks.';
   }
