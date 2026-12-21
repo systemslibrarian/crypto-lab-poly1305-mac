@@ -70,6 +70,7 @@ The test suite verifies correctness against the canonical **RFC 8439 §2.5.2** P
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+- **Original Poly1305-AES construction.** Daniel J. Bernstein. The Poly1305-AES Message-Authentication Code. Fast Software Encryption (FSE 2005), pp. 32–49, 2005. [doi:10.1007/11502760_3](https://doi.org/10.1007/11502760_3). Introduces the polynomial authenticator with an AES-based nonce-to-pad step. RFC 8439 below specifies the one-time-key profile used in this lab.
 - **Poly1305 IETF profile.** Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018. [doi:10.17487/RFC8439](https://doi.org/10.17487/RFC8439). The Poly1305 definition and interoperability vectors in the IETF profile, alongside ChaCha20-Poly1305.
 
 <!-- END GENERATED FURTHER READING -->

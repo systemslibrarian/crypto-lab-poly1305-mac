@@ -1,7 +1,24 @@
 {
-  "checkedUtc": "2026-12-21T12:43:32.074542+00:00",
+  "checkedUtc": "2026-12-21T22:56:32.753226+00:00",
   "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
   "records": [
+    {
+      "doi": "10.1007/11502760_3",
+      "crossrefDoi": "10.1007/11502760_3",
+      "title": "The Poly1305-AES Message-Authentication Code",
+      "authors": [
+        "Daniel J. Bernstein"
+      ],
+      "year": 2005,
+      "publisher": "Springer Berlin Heidelberg",
+      "crossrefPages": "32-49",
+      "officialSource": "https://link.springer.com/chapter/10.1007/11502760_3",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/11502760_3",
+      "catalogId": "CL10182",
+      "catalogRowAtCheck": 33594,
+      "citation": "Daniel J. Bernstein. The Poly1305-AES Message-Authentication Code. Fast Software Encryption (FSE 2005), pp. 32–49, 2005.",
+      "checkedUtc": "2026-12-21T22:55:50.227496+00:00"
+    },
     {
       "doi": "10.17487/RFC8439",
       "crossrefDoi": "10.17487/rfc8439",
@@ -19,5 +36,6 @@
       "catalogRowAtCheck": 43638,
       "citation": "Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018."
     }
-  ]
+  ],
+  "enrichmentScope": "Original construction paper selected for direct relevance to this lab; maximum five DOI citations. Bibliographic/interface maintenance only."
 }

@@ -1,5 +1,13 @@
 [
   {
+    "label": "Original Poly1305-AES construction",
+    "citation": "Daniel J. Bernstein. The Poly1305-AES Message-Authentication Code. Fast Software Encryption (FSE 2005), pp. 32–49, 2005.",
+    "doi": "10.1007/11502760_3",
+    "catalogId": "CL10182",
+    "checkedUtc": "2026-12-21",
+    "note": "Introduces the polynomial authenticator with an AES-based nonce-to-pad step. RFC 8439 below specifies the one-time-key profile used in this lab."
+  },
+  {
     "citation": "Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018.",
     "doi": "10.17487/RFC8439",
     "catalogId": "CL18605",
