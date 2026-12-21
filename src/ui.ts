@@ -886,6 +886,17 @@ function computeAndRenderMAC(elements: UIElements, state: AppState): void {
 }
 
 function wireInteractions(elements: UIElements, state: AppState): void {
+  let clipboardWrite: Promise<void> | undefined;
+
+  function copyInOrder(...args: Parameters<typeof copyText>): void {
+    // The key and tag controls write to the same clipboard.
+    const write = clipboardWrite ? clipboardWrite.then(() => copyText(...args)) : copyText(...args);
+    clipboardWrite = write;
+    void write.then(() => {
+      if (clipboardWrite === write) clipboardWrite = undefined;
+    });
+  }
+
   elements.generateKeyButton.addEventListener('click', () => {
     state.key = generateKey();
     state.reservedMessageBytes = null;
@@ -898,15 +909,15 @@ function wireInteractions(elements: UIElements, state: AppState): void {
     resetReuseSection(elements);
   });
 
-  elements.copyKeyButton.addEventListener('click', async () => {
+  elements.copyKeyButton.addEventListener('click', () => {
     const key = state.key;
-    await copyText(bytesToHex(key), elements.copyKeyStatus, 'Key', () => state.key === key);
+    copyInOrder(bytesToHex(key), elements.copyKeyStatus, 'Key', () => state.key === key);
   });
 
-  elements.copyTagButton.addEventListener('click', async () => {
+  elements.copyTagButton.addEventListener('click', () => {
     const result = state.macResult;
     if (!result) return;
-    await copyText(result.tagHex, elements.copyTagStatus, 'Tag', () => state.macResult === result);
+    copyInOrder(result.tagHex, elements.copyTagStatus, 'Tag', () => state.macResult === result);
   });
 
   elements.messageInput.addEventListener('input', () => {

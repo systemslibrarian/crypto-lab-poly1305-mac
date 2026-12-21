@@ -165,6 +165,47 @@ test('a late copy reports earlier tag or key data after the inputs change', asyn
   await expect(keyStatus).toHaveText('Earlier key copied to clipboard. The displayed inputs changed.');
 });
 
+test('clipboard writes keep the order of classroom copy requests', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: (value: string) => new Promise<void>(resolve => {
+          document.body.dataset.pendingCopy = value;
+          document.addEventListener(`finish-copy:${value}`, () => {
+            document.body.dataset.clipboardValue = value;
+            resolve();
+          }, { once: true });
+        }),
+      },
+    });
+  });
+  await page.goto('./');
+  const body = page.locator('body');
+  const finishCopy = (value: string) => page.evaluate(
+    text => document.dispatchEvent(new Event(`finish-copy:${text}`)),
+    value,
+  );
+
+  await page.getByRole('textbox', { name: 'Message to authenticate' }).fill('class sample');
+  await page.getByRole('button', { name: 'Compute MAC' }).click();
+  const tag = (await page.locator('#tag-hex-display').textContent())!;
+  await page.getByRole('button', { name: 'Copy tag' }).click();
+  await expect(body).toHaveAttribute('data-pending-copy', tag);
+
+  await page.getByRole('button', { name: 'Generate New Key' }).click();
+  const key = (await page.locator('#key-display').textContent())!;
+  const copyKey = page.getByRole('button', { name: 'Copy key' });
+  await copyKey.press('Enter');
+  await expect(copyKey).toBeFocused();
+  await expect(body).toHaveAttribute('data-pending-copy', tag, { timeout: 500 });
+  await finishCopy(tag);
+  await expect(body).toHaveAttribute('data-pending-copy', key);
+  await finishCopy(key);
+  await expect(body).toHaveAttribute('data-clipboard-value', key);
+  await expect(page.locator('#copy-key-status')).toHaveText('Key copied to clipboard.');
+  await expect(page.locator('#copy-tag-status')).toContainText('Earlier tag copied');
+});
+
 test('fixed-length tag comparison is a source-level demonstration', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto('./');
