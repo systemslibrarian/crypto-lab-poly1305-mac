@@ -1,0 +1,10 @@
+[
+  {
+    "citation": "Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018.",
+    "doi": "10.17487/RFC8439",
+    "catalogId": "CL18605",
+    "checkedUtc": "2026-12-21",
+    "label": "Poly1305 IETF profile",
+    "note": "The Poly1305 definition and interoperability vectors in the IETF profile, alongside ChaCha20-Poly1305."
+  }
+]

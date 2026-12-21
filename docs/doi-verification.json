@@ -1,0 +1,23 @@
+{
+  "checkedUtc": "2026-12-21T12:43:32.074542+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "doi": "10.17487/RFC8439",
+      "crossrefDoi": "10.17487/rfc8439",
+      "title": "ChaCha20 and Poly1305 for IETF Protocols",
+      "authors": [
+        "Y. Nir",
+        "A. Langley"
+      ],
+      "year": 2018,
+      "publisher": "RFC Editor",
+      "officialSource": "https://www.rfc-editor.org/info/rfc8439",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC8439",
+      "primaryMetadataSource": "https://www.rfc-editor.org/rfc/rfc8439.txt",
+      "catalogId": "CL18605",
+      "catalogRowAtCheck": 43638,
+      "citation": "Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018."
+    }
+  ]
+}
