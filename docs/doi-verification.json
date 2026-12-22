@@ -1,5 +1,5 @@
 {
-  "checkedUtc": "2026-12-21T22:56:32.753226+00:00",
+  "checkedUtc": "2026-12-22T02:02:42.729071+00:00",
   "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
   "records": [
     {
@@ -35,7 +35,84 @@
       "catalogId": "CL18605",
       "catalogRowAtCheck": 43638,
       "citation": "Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018."
+    },
+    {
+      "doi": "10.1016/0022-0000(79)90044-8",
+      "crossrefDoi": "10.1016/0022-0000(79)90044-8",
+      "title": "Universal classes of hash functions",
+      "authors": [
+        "J.Lawrence Carter",
+        "Mark N. Wegman"
+      ],
+      "editors": [],
+      "year": 1979,
+      "publisher": "Elsevier BV",
+      "citation": "J.Lawrence Carter, Mark N. Wegman. Universal classes of hash functions. Journal of Computer and System Sciences 18(2), pp. 143–154, 1979.",
+      "officialSource": "https://www.sciencedirect.com/science/article/pii/0022000079900448",
+      "crossrefSource": "https://api.crossref.org/works/10.1016/0022-0000(79)90044-8",
+      "catalogId": "TP073",
+      "checkedUtc": "2026-12-22T02:02:42.728378+00:00",
+      "catalogRowAtCheck": 825,
+      "catalogIdentityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22."
+    },
+    {
+      "doi": "10.17487/RFC2104",
+      "crossrefDoi": "10.17487/rfc2104",
+      "title": "HMAC: Keyed-Hashing for Message Authentication",
+      "authors": [
+        "H. Krawczyk",
+        "M. Bellare",
+        "R. Canetti"
+      ],
+      "editors": [],
+      "year": 1997,
+      "publisher": "RFC Editor",
+      "citation": "H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, RFC Editor, 1997.",
+      "officialSource": "https://www.rfc-editor.org/info/rfc2104",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC2104",
+      "catalogId": "CL20103",
+      "checkedUtc": "2026-12-22T02:02:42.729043+00:00",
+      "catalogRowAtCheck": 44903,
+      "catalogIdentityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22."
     }
   ],
-  "enrichmentScope": "Original construction paper selected for direct relevance to this lab; maximum five DOI citations. Bibliographic/interface maintenance only."
+  "enrichmentScope": "Minimum-four current catalog work selection for construction foundations and secure implementation components. Defining publications and normative standards selected for their actual layer; historical transform/tree papers do not certify custom compositions or add scientific acceptance credit.",
+  "catalogSelection": {
+    "checkedUtc": "2026-12-22T02:02:42.729065+00:00",
+    "method": "Direct fit to the existing construction and secure implementation, preferring original publications and normative standards; venue and catalog review status considered. Bibliographic selection does not confer scientific review credit.",
+    "records": [
+      {
+        "doi": "10.1007/11502760_3",
+        "catalogId": "CL10182",
+        "catalogRowAtCheck": 33594,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Current Master Catalog DOI matched to the published work; catalog and publisher PDF byte equivalence is not inferred.",
+        "selectionReason": "Introduces the polynomial authenticator with an AES-based nonce-to-pad step. RFC 8439 below specifies the one-time-key profile used in this lab."
+      },
+      {
+        "doi": "10.17487/RFC8439",
+        "catalogId": "CL18605",
+        "catalogRowAtCheck": 43638,
+        "catalogReviewStatusAtCheck": "Reviewed",
+        "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
+        "selectionReason": "The Poly1305 definition and interoperability vectors in the IETF profile, alongside ChaCha20-Poly1305."
+      },
+      {
+        "doi": "10.1016/0022-0000(79)90044-8",
+        "catalogId": "TP073",
+        "catalogRowAtCheck": 825,
+        "catalogReviewStatusAtCheck": "Read",
+        "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
+        "selectionReason": "Carter and Wegman’s foundational universal-hashing paper supplies background for the hash-family abstraction behind polynomial MACs. Use Bernstein’s Poly1305-AES paper and RFC 8439 for the distinct concrete Poly1305 constructions and their exact requirements."
+      },
+      {
+        "doi": "10.17487/RFC2104",
+        "catalogId": "CL20103",
+        "catalogRowAtCheck": 44903,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
+        "selectionReason": "The HMAC construction is the primary comparison reading for a keyed-hash MAC, distinct from Poly1305’s one-time-key design. The comparison does not make their key-management rules interchangeable."
+      }
+    ]
+  }
 }

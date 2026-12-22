@@ -14,5 +14,21 @@
     "checkedUtc": "2026-12-21",
     "label": "Poly1305 IETF profile",
     "note": "The Poly1305 definition and interoperability vectors in the IETF profile, alongside ChaCha20-Poly1305."
+  },
+  {
+    "label": "Universal-hashing foundation",
+    "citation": "J.Lawrence Carter, Mark N. Wegman. Universal classes of hash functions. Journal of Computer and System Sciences 18(2), pp. 143–154, 1979.",
+    "doi": "10.1016/0022-0000(79)90044-8",
+    "catalogId": "TP073",
+    "checkedUtc": "2026-12-22",
+    "note": "Carter and Wegman’s foundational universal-hashing paper supplies background for the hash-family abstraction behind polynomial MACs. Use Bernstein’s Poly1305-AES paper and RFC 8439 for the distinct concrete Poly1305 constructions and their exact requirements."
+  },
+  {
+    "label": "HMAC authentication construction",
+    "citation": "H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, RFC Editor, 1997.",
+    "doi": "10.17487/RFC2104",
+    "catalogId": "CL20103",
+    "checkedUtc": "2026-12-22",
+    "note": "The HMAC construction is the primary comparison reading for a keyed-hash MAC, distinct from Poly1305’s one-time-key design. The comparison does not make their key-management rules interchangeable."
   }
 ]
