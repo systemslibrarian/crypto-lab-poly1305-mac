@@ -1,0 +1,370 @@
+{
+  "recordedAt": "2026-12-22T16:29:28.725Z",
+  "testFile": "src/challenge/reused-key-forgery.test.ts",
+  "sourceSha256": "bfe01d6f9d78ceec50436405ccb7ad5578ae29caf73a3b64a4dec884a4a85e9e",
+  "baselineArtifactSha256": "3bf0108a8adb3fb180cd47374f7ba07cf728561b19d69fee42bdbf532b64fa35",
+  "restoredArtifactSha256": "3bf0108a8adb3fb180cd47374f7ba07cf728561b19d69fee42bdbf532b64fa35",
+  "mutations": [
+    {
+      "name": "every answer wins",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "ae8979602bb23842a31281671dbe405fb2429eb05cfba4b908816929ef39444f",
+      "failedTest": "needs a new message and a tag that the receiver accepts, each on its own"
+    },
+    {
+      "name": "a signed pair counts as a forgery",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "70dbcd96c7ed622384450d5067be1b14709f2c8b09ed566d544d7b3b63fce2e5",
+      "failedTest": "needs a new message and a tag that the receiver accepts, each on its own"
+    },
+    {
+      "name": "every new message wins, whatever its tag is",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "5586a96f2857a3358516ed6f5a1817088df095a14af96f9545baf455a9c2539c",
+      "failedTest": "needs a new message and a tag that the receiver accepts, each on its own"
+    },
+    {
+      "name": "the game calls every answer a win",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "8651761027d6284467187b3534e3a2c37146cf265f6b107bacf9b7f568c8afbb",
+      "failedTest": "is won by the worked attack with a reused key, and never by the control or with one-time keys"
+    },
+    {
+      "name": "the game counts a copied signed pair as a win",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "727999711abe4f749d0d85e571fe8e3508883111672eda5af0a6b8fc1903e401",
+      "failedTest": "records the receiver decision with the result"
+    },
+    {
+      "name": "message 1 counts as new",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "116b13ae8120987e7e0b110d10fe46211e47adf03ef1279fa48e86d252605638",
+      "failedTest": "needs a new message and a tag that the receiver accepts, each on its own"
+    },
+    {
+      "name": "message 2 counts as new",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "379a10b05a5d4b0828881ec7035c3976fca710c9e3764a57fb046e2aa026f529",
+      "failedTest": "needs a new message and a tag that the receiver accepts, each on its own"
+    },
+    {
+      "name": "the receiver checks tag 1 instead of the answer",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "ab12dabac4f97864898f18314d4ad3244d3ea8020bf8225a5ee969d810627e6e",
+      "failedTest": "needs a new message and a tag that the receiver accepts, each on its own"
+    },
+    {
+      "name": "the receiver checks the answer with the key of message 2",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "a8ffa364f0e073abdb5018911d5fdb30ee6cb778bd3963f1b72cddaa326c25fc",
+      "failedTest": "checks the answer with the key of message 1, also when message 2 has its own key"
+    },
+    {
+      "name": "the receiver reads the tag backwards",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "0a82e747925f43c99af7d198bbdf9849e9c2d00910117ac524ddf75a4d01ba89",
+      "failedTest": "reproduces the OpenSSL and RFC 8439 values, and judges the fixture as they require"
+    },
+    {
+      "name": "the first exercise does not reuse its key",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "130b6d5a309ba6c931ef4589a215cd9f6dae552c3929b7410d0d91396cdb12c7",
+      "failedTest": "is won by the worked attack with a reused key, and never by the control or with one-time keys"
+    },
+    {
+      "name": "the second exercise reuses its key",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "3623526142a0f464da37a69e5772b2cebb6f4e552cbde1aa6995e65c1752b0a7",
+      "failedTest": "is won by the worked attack with a reused key, and never by the control or with one-time keys"
+    },
+    {
+      "name": "every game has the same first key",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "13e2ab3b740ed6b8a11a2edd1443eecd8834862cfdd1ec4704090e5588f80492",
+      "failedTest": "makes new keys and two new messages to two different people for every game"
+    },
+    {
+      "name": "every game has the same second key",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "d8c8cb495d77d3e4e4db7d39307f0bb3ef425254ee1af042d2c382734311a0b2",
+      "failedTest": "makes new keys and two new messages to two different people for every game"
+    },
+    {
+      "name": "message 2 is signed with the key of message 1",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "4d31dab4c9164c96cf4e610a90580c8e820abdca52281454afd350d4775c2f6c",
+      "failedTest": "reproduces the OpenSSL and RFC 8439 values, and judges the fixture as they require"
+    },
+    {
+      "name": "every game has the same messages",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "5a17e28ebc6e1b42ad304458e376012882ec4dca90d723579e1fe3eae6f29607",
+      "failedTest": "makes new keys and two new messages to two different people for every game"
+    },
+    {
+      "name": "message 1 always names the same person",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "77ef0ee17bd951920f5edb1f90f63941a24b8461a3c0f4b6535cf54e7658c807",
+      "failedTest": "makes new keys and two new messages to two different people for every game"
+    },
+    {
+      "name": "both messages may name the same person",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "a67a7523f0ffc4849e3a381cdf0d492024d1dda9f188ce35dce148d2c89e8ec3",
+      "failedTest": "makes new keys and two new messages to two different people for every game"
+    },
+    {
+      "name": "the second name follows from the first",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "d909e8177ceabf6cd11266f42e2a542ec3d3a70b2ccce030737f2c4bf6a55765",
+      "failedTest": "makes new keys and two new messages to two different people for every game"
+    },
+    {
+      "name": "the largest amount is never used",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "759e20fed41d0c02a42a3dc2334032753c6925669c350aad0862f441887b5528",
+      "failedTest": "makes new keys and two new messages to two different people for every game"
+    },
+    {
+      "name": "the smallest amount is never used",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "5c1da2262812113c51723badfceb6f5b86c9942a78f6607a4ebe91b0e5941859",
+      "failedTest": "makes new keys and two new messages to two different people for every game"
+    },
+    {
+      "name": "both messages always have the same amount",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "e039e20f0ae18b324447189899710e46d3366772921fc12f1607b337a6cbc2b3",
+      "failedTest": "makes new keys and two new messages to two different people for every game"
+    },
+    {
+      "name": "the amounts have more than two digits",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "32bdcafc81b1e13c33f8004b78eb9d49e4e2c448ea2c3eeac0d2588c25833f99",
+      "failedTest": "pins the free info calls, the lengths and exactly the public values info() discloses"
+    },
+    {
+      "name": "one of the eight names is missing",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "0c188b6a57c70785c40fe87e29bc89b828053d6d171f2f03fafa1d7c8301dae3",
+      "failedTest": "pins the free info calls, the lengths and exactly the public values info() discloses"
+    },
+    {
+      "name": "info() shows another pair of messages on every call",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "a0e0b8284d7116a3e3c495704dba63eb59437fed9c2e3ea088f8ab8356628266",
+      "failedTest": "pins the free info calls, the lengths and exactly the public values info() discloses"
+    },
+    {
+      "name": "info() draws on a budget of zero",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "ac04db5929c91fa49b61cb0e8f22b0df0bd573dbe339be3da84051ee83f38d0b",
+      "failedTest": "pins the free info calls, the lengths and exactly the public values info() discloses"
+    },
+    {
+      "name": "info() shows message 2 twice",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "e7e930e49272fea0bb61b109c9f0ba8d7dbacfd3c11e3190e4bd5548e18b966c",
+      "failedTest": "pins the free info calls, the lengths and exactly the public values info() discloses"
+    },
+    {
+      "name": "info() shows tag 2 twice",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "f6339172805c815e624639bbccb21e6dde68937f419c294bbd02063cf1e05f49",
+      "failedTest": "pins the free info calls, the lengths and exactly the public values info() discloses"
+    },
+    {
+      "name": "info() shows message 1 twice",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "b554ccb951593c6690485893800524e34f501d70cf810dc48b2eeb6646007fa9",
+      "failedTest": "pins the free info calls, the lengths and exactly the public values info() discloses"
+    },
+    {
+      "name": "info() shows tag 1 twice",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "1a9802c43013dc8cf872a4ff890c10da03e4f2beb2bf4a0f3398a461539e83dd",
+      "failedTest": "pins the free info calls, the lengths and exactly the public values info() discloses"
+    },
+    {
+      "name": "info() also shows the key",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "ee75bc71aa1770182fca5bd4e88ad964245dc726cc3226aa8058d8967fe9337c",
+      "failedTest": "pins the free info calls, the lengths and exactly the public values info() discloses"
+    },
+    {
+      "name": "more free calls than the page says",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "3a7e6c7936348fd2fa37e460c94e10eebd5bc74c16c278cfbb3e92b6fc914d43",
+      "failedTest": "pins the free info calls, the lengths and exactly the public values info() discloses"
+    },
+    {
+      "name": "the call limit is not enforced",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "7dd48e46aca1b933f497f2a38d9b5e483c8ba8e11d1d7539936eaf247a9155f0",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "info() accepts an argument",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "f6bf64351c19d05b624d514455af3ecbb63193a26c209585448539d3e4d5234e",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "one bytes value gets the general message",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "4922d849ba86acc2d64bb7dbcb05dfc64a52032448906d3ad8f0565ae6b618e9",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "a number or a text as the answer is not refused with the right return type",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "3261aecfbd940473610ae26c78c0f6568eaaf44135735508961fae0be1362b39",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "an extra value in the answer is ignored",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "c0de2f1200a1c1edbd45aca4f0611ccc75e85c844887cc6ddf47b693da5212b4",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "an answer without a message passes the shape check",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "c2a6d0554304e792bb3533db899f65687f1685c1af0529209c61d1bc255cc3bf",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "an answer without a tag passes the shape check",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "ff4de2b8b1d0fc0c758aaf2b019d5a93f829fd99fc6c11d03484756c1bba2e5b",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "the message type is not checked",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "77ca79e9daadb15cb8050c485fa4eb1297955172d8044f9e0bf32b04e8a5274d",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "the tag type is not checked",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "d52703853da8e60da64cc84557502248e5d9f6ecc7047cc1dcb914c1b5ad4c71",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "an empty message is accepted",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "ca1ec4f12a79cc58b01e5bc77cd35f95e35393c41a67b5456c07b7f9c7421182",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "a message of more than one block is accepted",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "ba5abd7f6f7aab6d53d8e74a06291eb99bf835d266041f557e53e31c073768f3",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "the message may have two blocks",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "58c27f82db566748e6c0796be9f04d9a828a8a7cb903321c8476957122e348f5",
+      "failedTest": "pins the free info calls, the lengths and exactly the public values info() discloses"
+    },
+    {
+      "name": "a longer tag is accepted",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "97786b79fb65dc981703f69d0a110faf2aeddb11b8a9f4e6d8cafd5b62243cb1",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "a shorter tag is accepted",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "13a7522ec0bdf46fdf5f53bf66a01788a849bd1a9a181a8afe2e038f3a538118",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "the tag may have another length",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "2c4fa5ad43cb75498bb1f975317f95095f469e52b93522321187109b199ef40b",
+      "failedTest": "pins the free info calls, the lengths and exactly the public values info() discloses"
+    },
+    {
+      "name": "bytes that are not text are repaired in silence",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "b35b09048f54ec17b35d012089d05d32a2271672b93d5c2462186f089f0c9a6c",
+      "failedTest": "refuses bytes that are not text and keeps every byte of a message that is text"
+    },
+    {
+      "name": "a byte order mark disappears from the message",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "58d40392ddd1e8eaebc8127dfcea2bb9b225c4f28ce44f4f95971a4290f6229d",
+      "failedTest": "refuses bytes that are not text and keeps every byte of a message that is text"
+    },
+    {
+      "name": "a message that is not text is passed on",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "445f2e992bd5b82a6c8f897a9c983439d0027c9aa2cb60fcad316dd641bedea7",
+      "failedTest": "refuses bytes that are not text and keeps every byte of a message that is text"
+    },
+    {
+      "name": "a won game is described as a refusal",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "b333121c089307d39ce1947ecdcd7e02e040fe1f8427a71377fac3d635ad7596",
+      "failedTest": "says what happened in plain words"
+    },
+    {
+      "name": "a signed message with a wrong tag gets the second reason first",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "1ba452d6db9e58d6cccc0eb505af225799e555cf9135923545504b078f8d9f8b",
+      "failedTest": "says what happened in plain words"
+    },
+    {
+      "name": "a refusal with one-time keys gets the explanation for a reused key",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "c568d5a487ba59749c4dad1cde41561ba8efb5c01f5a72e0ea4505af120558cc",
+      "failedTest": "says what happened in plain words"
+    },
+    {
+      "name": "the result shows r before clamping",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "16563f2a31d4427db4ed65c8b6abdc72eb6712336e43a2d799c888497e1bcc03",
+      "failedTest": "says what happened in plain words"
+    },
+    {
+      "name": "the result shows the first half of the key as s",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "425420eb782524ea60af9ecec472edca19ee352c9d00bedcc32d126a2a785efd",
+      "failedTest": "says what happened in plain words"
+    },
+    {
+      "name": "the record names the wrong exercise",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "caa53fd9e8e46f6c9587168eb149a0cda6c78acc2c3bdccab8644bf280ae4dea",
+      "failedTest": "records the receiver decision with the result"
+    },
+    {
+      "name": "the record shows the first tag as the answer",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "f4ae8063be42da75f9accdb72ced28fcfa2d2f31031c8d276a5f2ba3805fa495",
+      "failedTest": "records the receiver decision with the result"
+    },
+    {
+      "name": "the record shows r and s of message 2",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "7864a937091641c18b69877c255ae4656e256d1d1b56a3f4b3b2852cfd3bec2f",
+      "failedTest": "records the receiver decision with the result"
+    },
+    {
+      "name": "the record calls every message new",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "456f94a0e7874a59a9de4aa082473176a980aa25993bfa0092962018debffa53",
+      "failedTest": "records the receiver decision with the result"
+    },
+    {
+      "name": "the record calls every answer accepted",
+      "file": "src/challenge/reused-key-forgery.ts",
+      "artifactSha256": "80cdc317d1b521ec184c2f5d99adbc3d629a8c2d0eebd85df4b33575e5375d60",
+      "failedTest": "records the receiver decision with the result"
+    }
+  ],
+  "allKilled": true
+}

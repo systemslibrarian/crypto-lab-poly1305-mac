@@ -118,6 +118,9 @@ function createTemplate(): string {
           </p>
         </aside>
       </header>
+      <aside class="challenge-callout" aria-label="Student challenge">
+        <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+      </aside>
 
       <section class="lab-section" aria-labelledby="playground-heading">
         <div class="section-heading-row">
@@ -459,6 +462,7 @@ function createTemplate(): string {
       </section>
 
     </main>
+    <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
 <footer style="margin-top:3rem;padding:2rem 1rem;border-top:1px solid rgba(128,128,128,.25);text-align:center;font-size:.85rem;line-height:1.9;font-family:ui-monospace,Menlo,Consolas,monospace">
   <div><strong>Related demos:</strong> <a href="https://systemslibrarian.github.io/crypto-lab-mac-race/" class="footer-link">mac-race</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/" class="footer-link">chacha20-stream</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/" class="footer-link">aes-modes</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-nonce-guard/" class="footer-link">nonce-guard</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-babel-hash/" class="footer-link">babel-hash</a></div>
   <div style="margin-top:.5rem"><a href="https://github.com/systemslibrarian/crypto-lab-poly1305-mac" class="footer-link">Source on GitHub</a> &middot; <a href="https://crypto-lab.systemslibrarian.dev/" class="footer-link">More crypto-lab demos</a></div>

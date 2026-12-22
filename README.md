@@ -2,7 +2,7 @@
 
 ## What It Is
 
-Poly1305 is a one-time message authentication code (MAC) designed by Daniel J. Bernstein. It takes a 32-byte key and a variable-length message and produces a 128-bit authentication tag by evaluating a polynomial over the prime field GF(2^130 − 5). For distinct messages of at most L bytes, [Bernstein §3, Theorem 3.3](https://cr.yp.to/mac/poly1305-20050329.pdf) bounds the probability of a fixed hash difference by 8·⌈L/16⌉ / 2^106 for a uniformly sampled clamped multiplier. An independent uniform one-time pad gives the corresponding changed-message bound for a single attempt after one observed tag. For one block the bound is 2^−103, while a blind uniform tag guess succeeds with probability 2^−128. The multi-attempt Poly1305-AES result and the security of a complete AEAD have separate assumptions and bounds. This demo uses the standalone `poly1305` export from `@noble/ciphers/_poly1305.js` to compute and verify tags entirely in the browser.
+Poly1305 is a one-time message authentication code (MAC) designed by Daniel J. Bernstein. It takes a 32-byte key and a variable-length message and produces a 128-bit authentication tag by evaluating a polynomial over the prime field GF(2^130 − 5). For distinct messages of at most L bytes, [Bernstein §3, Theorem 3.3](https://cr.yp.to/mac/poly1305-20050329.pdf) bounds the probability of a fixed hash difference by 8·⌈L/16⌉ / 2^106 for a uniformly sampled clamped multiplier. An independent uniform one-time pad gives the corresponding changed-message bound for a single attempt after one observed tag. For one block the bound is 2^−103, while a blind uniform tag guess succeeds with probability 2^−128. The multi-attempt Poly1305-AES result and the security of a complete AEAD have separate assumptions and bounds. This demo uses the standalone `poly1305` export from `@noble/ciphers/_poly1305.js` to compute and verify tags entirely in the browser. In the [Challenge](#challenge-forge-a-poly1305-tag-in-python), students write the key-reuse forgery in Python and measure how often it works.
 
 ## When to Use It
 
@@ -21,6 +21,49 @@ In the playground, VALID means the supplied tag matches the selected message byt
 Generate a random 32-byte key, type a message, and compute its Poly1305 authentication tag. Both Compute MAC and Show Math reserve the current key for the current message bytes. The playground requires a fresh key after changing those bytes or using the same key in the classroom reuse exercise. It clears any previous playground tag and verification results when the exercise uses that key. Copy becomes available when the current tag has been computed. The separate reuse exercise labels pending entries and clears retired tags when its inputs change. Three verification scenarios let you confirm the original tag, tamper the message (a trailing space, shown as byte 0x20 with the original and changed UTF-8 lengths), or flip a single bit of a single tag byte — all with a 16-position comparison for equal-length tags; each tag byte is drawn as a colored square whose hue encodes its value (0x00 blue → 0xFF red). The Polynomial Stepper visualises the first four blocks with the full recurrence broken into stages — `Acc + Block`, then `× r`, then `mod p → Acc After` — annotates the first block's 0x01 padding and little-endian reading, and includes a "What is clamping?" popover that highlights the affected bytes, lists the exact masks and outlines the bytes whose values changed. When all blocks fit in the table, the stepper derives the tag from the final accumulator and the little-endian pad: add them, reduce modulo 2^128 and encode the result as 16 little-endian bytes. The **Forge a Tag by Reusing One Key** section makes the one-time rule concrete: it signs two short (single-block) messages under one key, then demonstrates the failure of the authentication guarantee. Its short-message example can report multiple candidates. It verifies a synthetic forged tag only when the example determines one candidate.
 
 The forgery is real, not staged: the recovery solves `(c₁ − c₂)·r ≡ (t₁ − t₂) + Δ·2¹²⁸ (mod p)` over the nine possible wrap terms `Δ`, discards every candidate that is not a valid clamped `r` (below 2¹²⁴ and matching the clamp mask) or that fails to reproduce the second tag, and forges only when exactly one candidate survives. That last condition matters: candidates for neighbouring `Δ` differ by `2¹²⁸·(c₁ − c₂)⁻¹ (mod p)`, so two messages that are very close — one byte apart at the same length, like `ab` and `ac` — leave several keys that all explain both captured tags, and the demo says so rather than forging from a guess. A unit test asserts the recovered `r` matches the RFC 8439 key, that any claimed unique recovery really is the sender's `r`, that the forged tag verifies under real `@noble/ciphers` Poly1305 across many random keys, and that the underdetermined message pairs are reported as ambiguous instead of answered.
+
+## Challenge: Forge a Poly1305 Tag in Python
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-poly1305-mac/#challenge) lets
+students write and run Python in the page. It has two exercises at advanced level.
+
+| Exercise | How the sender signed the two messages | What the program returns |
+| --- | --- | --- |
+| Forge a tag after a key was used twice | one key for both messages | a new message and its 16-byte tag |
+| Run the same attack against one-time keys | a new key for each message | the same; here no program should win |
+
+Every game makes new random 32-byte keys and two new messages to two different people, such as
+`Pay Alice $10` and `Pay Bob $20`, and signs them with this lab's own `computeMAC`. The program
+calls `oracle.info()` (free, at most 8 times per game) and receives only the two messages and the
+two tags. It returns `message, tag`.
+
+A game is won when two things are true: the message is different from both signed messages, and this
+lab's own `verifyMAC` accepts the tag under the key of message 1. The message must be UTF-8 text of
+1 to 16 bytes, which is one Poly1305 block. A wrong length, a wrong return type, an exception or a
+timeout stops the run as an error and is never counted as a win.
+
+Predicted results, which the tests confirm:
+
+- **The worked solution wins every game with a reused key.** It subtracts the tags, which cancels
+  `s`. The last step of a tag, `mod 2^128`, removes `2^128` between 0 and 4 times, so there are nine
+  possible values of `r`. For the messages of this game exactly one of them has the form of a
+  clamped `r`.
+- **A program that ignores this last step wins 11 of 48 games on average, about 23%.** It tries only
+  one of the nine values, and that value is right when both tags lost `2^128` equally often.
+- **The starter wins no game**, and neither does the solution when it does not subtract the second
+  tag.
+- **The same solution wins no game with one-time keys**, because the two tags contain different
+  values of `s`. The best possible chance there is 2^−103 per game, the one-block bound above.
+
+The result is about this lab's sender, which reuses a key on purpose. It is not about Poly1305 with
+a new key for every message.
+
+The rules of the game are in `src/challenge/reused-key-forgery.ts`. Python runs in the browser with
+Pyodide, which is served from this site and is loaded only after the first run.
+
+**Python kit.** The panel links to `poly1305-mac-python-kit.zip`, which plays the same games on your
+own computer. It needs Python 3.10 or newer and nothing else. Its source is in [`python/`](python/),
+with its own [README](python/README.md).
 
 ## What Can Go Wrong
 
@@ -48,6 +91,27 @@ cd crypto-lab-poly1305-mac
 npm install
 npm run dev
 ```
+
+## Build & Verify
+
+```bash
+npm test                          # unit tests and the Python kit tests
+npm run build                     # reading-list check, type check and production build
+npm run test:e2e                  # browser, accessibility and Challenge tests on that build
+npm run test:challenge-mutations  # proves that the Challenge tests notice a broken rule
+```
+
+- **30 unit tests**, 11 of them for the Challenge.
+- **13 tests for the Python kit**, which has its own separate Python version of Poly1305 and the game.
+- **43 browser tests**, 15 of them for the Challenge. They run real Python in the page, and the
+  accessibility gate scans the panel after a finished run and after an error.
+- **60 deliberate mistakes** in the rules of the Challenge, applied one at a time. Each one changes
+  the production build and makes a named test fail. The measured hashes are in
+  `mutation-evidence-challenge.json`.
+
+`python/fixtures/reused-key-forgery.json` holds the values that the page and the kit must both judge
+in the same way. The tags were made with the OpenSSL command line and checked against Python's
+`cryptography` package and the published examples of RFC 8439, not with this lab's code.
 
 ## Related Demos
 - [crypto-lab-mac-race](https://systemslibrarian.github.io/crypto-lab-mac-race/) — head-to-head comparison of HMAC, CMAC, Poly1305, and GHASH.

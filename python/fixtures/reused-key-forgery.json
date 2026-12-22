@@ -1,0 +1,62 @@
+{
+  "source": "Published examples of RFC 8439 (section 2.5.2 and Appendix A.3), and two games with fixed keys. Game A uses the key of RFC 8439, section 2.5.2. In game A the two tags lost a different number of times 2**128. The key of game B is SHA-256 of the text 'poly1305-mac challenge key 6', and there both tags lost the same number of times 2**128. The second one-time key is SHA-256 of the text 'poly1305-mac challenge second one-time key'.",
+  "computed_with": "Every tag: the OpenSSL 3.0 command line (openssl mac ... Poly1305), equal to the result of the Python package cryptography. The values r, s, the lost multiples of 2**128 and the tag of the program that ignores them: exact integer arithmetic in a separate short script. Neither the lab's code nor the kit's code was used.",
+  "rfc8439_2_5_2": {
+    "key": "85d6be7857556d337f4452fe42d506a80103808afb0db2fd4abff6af4149f51b",
+    "message": "Cryptographic Forum Research Group",
+    "clamped_r_hex": "806d5400e52447c036d555408bed685",
+    "s_hex": "1bf54941aff6bf4afdb20dfb8a800301",
+    "tag": "a8061dc1305136c6c22b8baf0c0127a9"
+  },
+  "rfc8439_one_block": [
+    {
+      "name": "RFC 8439, Appendix A.3, Test Vector #5",
+      "key": "0200000000000000000000000000000000000000000000000000000000000000",
+      "data": "ffffffffffffffffffffffffffffffff",
+      "tag": "03000000000000000000000000000000"
+    },
+    {
+      "name": "RFC 8439, Appendix A.3, Test Vector #6",
+      "key": "02000000000000000000000000000000ffffffffffffffffffffffffffffffff",
+      "data": "02000000000000000000000000000000",
+      "tag": "03000000000000000000000000000000"
+    },
+    {
+      "name": "RFC 8439, Appendix A.3, Test Vector #9",
+      "key": "0200000000000000000000000000000000000000000000000000000000000000",
+      "data": "fdffffffffffffffffffffffffffffff",
+      "tag": "faffffffffffffffffffffffffffffff"
+    }
+  ],
+  "message_1": "Pay Alice $10",
+  "message_2": "Pay Bob $20",
+  "new_message": "Pay Mallory $99",
+  "game_a": {
+    "key": "85d6be7857556d337f4452fe42d506a80103808afb0db2fd4abff6af4149f51b",
+    "r_hex": "806d5400e52447c036d555408bed685",
+    "s_hex": "1bf54941aff6bf4afdb20dfb8a800301",
+    "tag_1": "75a9e0042e98e6d57ec8268c0c50d8e2",
+    "tag_2": "a3917d35af54c0b2d320d5e844749940",
+    "lost_multiples_1": 2,
+    "lost_multiples_2": 0,
+    "new_tag": "023bdf6e4ba957a046a6a2a399dfe5b5",
+    "r_without_the_lost_multiples_hex": "118b9f9148077b2b772ccfc39450b17a0",
+    "tag_without_the_lost_multiples": "e8c1153a0bb3c27a006218ccdff9237a"
+  },
+  "game_b": {
+    "key": "20e09ce4663a901c5c540463e7182deb2ced12d7c8cd4c3963f584a8c39ec14e",
+    "r_hex": "b2d18e40304545c0c903a64049ce020",
+    "s_hex": "4ec19ec3a884f563394ccdc8d712ed2c",
+    "tag_1": "9a6acee322a3638ab8a001f5384e2bc3",
+    "tag_2": "f4eec24d7c55f2556a542eb0b27b63e2",
+    "lost_multiples_1": 3,
+    "lost_multiples_2": 3,
+    "new_tag": "88ce5bb3a53d0676a34ddd3b8e8a5f81",
+    "r_without_the_lost_multiples_hex": "b2d18e40304545c0c903a64049ce020",
+    "tag_without_the_lost_multiples": "88ce5bb3a53d0676a34ddd3b8e8a5f81"
+  },
+  "second_one_time_key": {
+    "key": "3c81b23b1c1b70aa4138295823a0306efbd252a52345766680e1e7599e54d49f",
+    "tag_2": "2d474894220bf1e7b9943445c7f90e3e"
+  }
+}
