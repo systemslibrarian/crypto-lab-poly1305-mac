@@ -121,8 +121,17 @@ function createTemplate(): string {
       <aside class="challenge-callout" aria-label="Student challenge">
         <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
       </aside>
+      <nav class="exhibit-strip" aria-label="Exhibits">
+        <ol role="list">
+          <li><a class="exhibit-strip-item" href="#mac-playground"><span class="exhibit-strip-num" aria-hidden="true">01</span> MAC Playground</a></li>
+          <li><a class="exhibit-strip-item" href="#polynomial-stepper"><span class="exhibit-strip-num" aria-hidden="true">02</span> Polynomial Stepper</a></li>
+          <li><a class="exhibit-strip-item" href="#key-reuse-forgery"><span class="exhibit-strip-num" aria-hidden="true">03</span> Forge a Tag by Reusing One Key</a></li>
+          <li><a class="exhibit-strip-item" href="#poly1305-notes"><span class="exhibit-strip-num" aria-hidden="true">04</span> Poly1305 Notes</a></li>
+          <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">05</span> Challenge</a></li>
+        </ol>
+      </nav>
 
-      <section class="lab-section" aria-labelledby="playground-heading">
+      <section class="lab-section" id="mac-playground" aria-labelledby="playground-heading">
         <div class="section-heading-row">
           <div>
             <p class="section-kicker">Section A</p>
@@ -202,7 +211,7 @@ function createTemplate(): string {
         </div>
       </section>
 
-      <section class="lab-section" aria-labelledby="stepper-heading">
+      <section class="lab-section" id="polynomial-stepper" aria-labelledby="stepper-heading">
         <div class="section-heading-row">
           <div>
             <p class="section-kicker">Section B</p>
@@ -294,7 +303,7 @@ function createTemplate(): string {
         <p class="section-footnote" id="math-final"></p>
       </section>
 
-      <section class="lab-section" aria-labelledby="reuse-heading">
+      <section class="lab-section" id="key-reuse-forgery" aria-labelledby="reuse-heading">
         <div class="section-heading-row">
           <div>
             <p class="section-kicker">Section C</p>
@@ -387,7 +396,7 @@ function createTemplate(): string {
         </details>
       </section>
 
-      <section class="lab-section" aria-labelledby="info-heading">
+      <section class="lab-section" id="poly1305-notes" aria-labelledby="info-heading">
         <div class="section-heading-row">
           <div>
             <p class="section-kicker">Reference</p>
@@ -461,13 +470,8 @@ function createTemplate(): string {
         </div>
       </section>
 
+      <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
     </main>
-    <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
-<footer style="margin-top:3rem;padding:2rem 1rem;border-top:1px solid rgba(128,128,128,.25);text-align:center;font-size:.85rem;line-height:1.9;font-family:ui-monospace,Menlo,Consolas,monospace">
-  <div><strong>Related demos:</strong> <a href="https://systemslibrarian.github.io/crypto-lab-mac-race/" class="footer-link">mac-race</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/" class="footer-link">chacha20-stream</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/" class="footer-link">aes-modes</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-nonce-guard/" class="footer-link">nonce-guard</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-babel-hash/" class="footer-link">babel-hash</a></div>
-  <div style="margin-top:.5rem"><a href="https://github.com/systemslibrarian/crypto-lab-poly1305-mac" class="footer-link">Source on GitHub</a> &middot; <a href="https://crypto-lab.systemslibrarian.dev/" class="footer-link">More crypto-lab demos</a></div>
-  <div style="margin-top:.75rem;opacity:.75">&ldquo;So whether you eat or drink or whatever you do, do it all for the glory of God.&rdquo; &mdash; 1 Corinthians 10:31</div>
-</footer>
   `;
 }
 

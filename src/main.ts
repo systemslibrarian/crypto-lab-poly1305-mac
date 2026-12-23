@@ -1,8 +1,10 @@
 import './style.css';
+import { mountExhibitStrip } from './exhibit-strip.ts';
 import { mountPoly1305Challenge } from './student-challenge.ts';
 import { mountApp } from './ui.ts';
 
 mountApp(document.querySelector<HTMLDivElement>('#app')!);
+mountExhibitStrip();
 
 (function initThemeToggle() {
 	const button = document.getElementById('theme-toggle') as HTMLButtonElement | null;
