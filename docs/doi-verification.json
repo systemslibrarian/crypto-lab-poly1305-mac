@@ -74,6 +74,77 @@
       "checkedUtc": "2026-12-22T02:02:42.729043+00:00",
       "catalogRowAtCheck": 44903,
       "catalogIdentityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22."
+    },
+    {
+      "doi": "10.1016/0022-0000(81)90033-7",
+      "title": "New hash functions and their use in authentication and set equality",
+      "authors": [
+        "Mark N. Wegman",
+        "J. Lawrence Carter"
+      ],
+      "year": 1981,
+      "venue": "Journal of Computer and System Sciences 22(3), pp. 265–279",
+      "publisher": "Elsevier BV",
+      "catalogId": "TP068",
+      "citation": "Mark N. Wegman, J. Lawrence Carter. New hash functions and their use in authentication and set equality. Journal of Computer and System Sciences 22(3), pp. 265–279, 1981.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1016/0022-0000(81)90033-7",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "DOI, title, year 1981 and first author Mark N. Wegman match catalog row TP068 and OpenAlex.",
+      "abstractSource": "OpenAlex holds no abstract for this DOI. The note's description (universal hash functions used for authentication, each tag hidden by a one-time pad) rests on the OpenAlex abstracts of the same authors' 1979 conference version (https://api.openalex.org/works/doi:10.1109/sfcs.1979.26), which presents a provably secure authentication technique, and of Portmann, Key Recycling in Authentication (https://api.openalex.org/works/doi:10.1109/tit.2014.2317312), which summarizes Wegman and Carter's proposal as reusing the hash function while each tag is encrypted with a one-time pad."
+    },
+    {
+      "doi": "10.1007/978-3-540-85174-5_9",
+      "title": "Key-Recovery Attacks on Universal Hash Function Based MAC Algorithms",
+      "authors": [
+        "Helena Handschuh",
+        "Bart Preneel"
+      ],
+      "year": 2008,
+      "venue": "Advances in Cryptology – CRYPTO 2008, LNCS 5157, pp. 144–161",
+      "publisher": "Springer Science+Business Media",
+      "catalogId": "CL13235",
+      "citation": "Helena Handschuh, Bart Preneel. Key-Recovery Attacks on Universal Hash Function Based MAC Algorithms. Advances in Cryptology – CRYPTO 2008, LNCS 5157, pp. 144–161, 2008.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-85174-5_9",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "DOI, title, year 2008 and first author Helena Handschuh match catalog row CL13235 and OpenAlex.",
+      "abstractSource": "OpenAlex holds no abstract for this DOI, and a title search found no other OpenAlex record of the paper with one. The note claims only what the title says (key-recovery attacks on MACs built from universal hash functions) and then describes this lab."
+    },
+    {
+      "doi": "10.1145/1455526.1455530",
+      "title": "Opportunities and Limits of Remote Timing Attacks",
+      "authors": [
+        "Scott A. Crosby",
+        "Dan S. Wallach",
+        "Rudolf H. Riedi"
+      ],
+      "year": 2009,
+      "venue": "ACM Transactions on Information and System Security 12(3), pp. 1–29",
+      "publisher": "Association for Computing Machinery",
+      "catalogId": "CL12008",
+      "citation": "Scott A. Crosby, Dan S. Wallach, Rudolf H. Riedi. Opportunities and Limits of Remote Timing Attacks. ACM Transactions on Information and System Security 12(3), pp. 1–29, 2009.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/1455526.1455530",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "DOI, title, year 2009 and first author Scott A. Crosby match catalog row CL12008 and OpenAlex.",
+      "abstractSource": "https://api.openalex.org/works/doi:10.1145/1455526.1455530 (abstract: filters that reduce jitter, 15–100 µs accuracy across the Internet and 100 ns on a local network)."
+    },
+    {
+      "doi": "10.1109/sp54263.2024.00132",
+      "title": "SoK: Efficient Design and Implementation of Polynomial Hash Functions over Prime Fields",
+      "authors": [
+        "Jean Paul Degabriele",
+        "Jan Gilcher",
+        "Jérôme Govinden",
+        "Kenneth G. Paterson"
+      ],
+      "year": 2024,
+      "venue": "IEEE Symposium on Security and Privacy (S&P 2024), pp. 3128–3146",
+      "publisher": "IEEE Computer Society",
+      "catalogId": "TP037",
+      "citation": "Jean Paul Degabriele, Jan Gilcher, Jérôme Govinden, Kenneth G. Paterson. SoK: Efficient Design and Implementation of Polynomial Hash Functions over Prime Fields. IEEE Symposium on Security and Privacy (S&P 2024), pp. 3128–3146, 2024.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp54263.2024.00132",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "DOI, title and first author Jean Paul Degabriele match catalog row TP037 and OpenAlex. The catalog row gives the year 2025, while its own venue field reads 2024 IEEE Symposium on Security and Privacy (SP) and OpenAlex gives 2024; the citation uses 2024, the year of the proceedings that the DOI names.",
+      "abstractSource": "https://api.openalex.org/works/doi:10.1109/sp54263.2024.00132 (abstract: systematizes polynomial hash design and implementation knowledge from research papers, libraries and developers' blogs, five new candidate designs, a reference for implementing Poly1305)."
     }
   ],
   "enrichmentScope": "Minimum-four current catalog work selection for construction foundations and secure implementation components. Defining publications and normative standards selected for their actual layer; historical transform/tree papers do not certify custom compositions or add scientific acceptance credit.",

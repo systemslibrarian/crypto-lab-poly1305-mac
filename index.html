@@ -146,16 +146,35 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Specifications and original publications for the constructions and implementation interfaces used in this lab.</p>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
     <ul role="list">
-      <li role="listitem"><strong>Original Poly1305-AES construction.</strong> Daniel J. Bernstein. The Poly1305-AES Message-Authentication Code. Fast Software Encryption (FSE 2005), pp. 32–49, 2005. <a href="https://doi.org/10.1007/11502760_3" target="_blank" rel="noopener noreferrer">doi:10.1007/11502760_3</a>. Introduces the polynomial authenticator with an AES-based nonce-to-pad step. RFC 8439 below specifies the one-time-key profile used in this lab.</li>
-      <li role="listitem"><strong>Poly1305 IETF profile.</strong> Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018. <a href="https://doi.org/10.17487/RFC8439" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC8439</a>. The Poly1305 definition and interoperability vectors in the IETF profile, alongside ChaCha20-Poly1305.</li>
-      <li role="listitem"><strong>Universal-hashing foundation.</strong> J.Lawrence Carter, Mark N. Wegman. Universal classes of hash functions. Journal of Computer and System Sciences 18(2), pp. 143–154, 1979. <a href="https://doi.org/10.1016/0022-0000(79)90044-8" target="_blank" rel="noopener noreferrer">doi:10.1016/0022-0000(79)90044-8</a>. Carter and Wegman’s foundational universal-hashing paper supplies background for the hash-family abstraction behind polynomial MACs. Use Bernstein’s Poly1305-AES paper and RFC 8439 for the distinct concrete Poly1305 constructions and their exact requirements.</li>
-      <li role="listitem"><strong>HMAC authentication construction.</strong> H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, RFC Editor, 1997. <a href="https://doi.org/10.17487/RFC2104" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC2104</a>. The HMAC construction is the primary comparison reading for a keyed-hash MAC, distinct from Poly1305’s one-time-key design. The comparison does not make their key-management rules interchangeable.</li>
+      <li><strong>Original Poly1305-AES construction.</strong> Daniel J. Bernstein. The Poly1305-AES Message-Authentication Code. Fast Software Encryption (FSE 2005), pp. 32–49, 2005. <a href="https://doi.org/10.1007/11502760_3" target="_blank" rel="noopener noreferrer">doi:10.1007/11502760_3</a>. Introduces the polynomial authenticator with an AES-based nonce-to-pad step. RFC 8439 below specifies the one-time-key profile used in this lab.</li>
+      <li><strong>Poly1305 IETF profile.</strong> Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018. <a href="https://doi.org/10.17487/RFC8439" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC8439</a>. The Poly1305 definition and interoperability vectors in the IETF profile, alongside ChaCha20-Poly1305.</li>
+      <li><strong>Universal-hashing foundation.</strong> J.Lawrence Carter, Mark N. Wegman. Universal classes of hash functions. Journal of Computer and System Sciences 18(2), pp. 143–154, 1979. <a href="https://doi.org/10.1016/0022-0000(79)90044-8" target="_blank" rel="noopener noreferrer">doi:10.1016/0022-0000(79)90044-8</a>. Carter and Wegman’s foundational universal-hashing paper supplies background for the hash-family abstraction behind polynomial MACs. Use Bernstein’s Poly1305-AES paper and RFC 8439 for the distinct concrete Poly1305 constructions and their exact requirements.</li>
+      <li><strong>Wegman–Carter authentication.</strong> Mark N. Wegman, J. Lawrence Carter. New hash functions and their use in authentication and set equality. Journal of Computer and System Sciences 22(3), pp. 265–279, 1981. <a href="https://doi.org/10.1016/0022-0000(81)90033-7" target="_blank" rel="noopener noreferrer">doi:10.1016/0022-0000(81)90033-7</a>. Uses universal hash functions to authenticate messages, with each tag hidden by a one-time pad. A Poly1305 tag has the same shape: the polynomial in r is the hash and s is the pad.</li>
+      <li><strong>Key recovery on universal-hash MACs.</strong> Helena Handschuh, Bart Preneel. Key-Recovery Attacks on Universal Hash Function Based MAC Algorithms. Advances in Cryptology – CRYPTO 2008, LNCS 5157, pp. 144–161, 2008. <a href="https://doi.org/10.1007/978-3-540-85174-5_9" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-540-85174-5_9</a>. Key-recovery attacks on MAC algorithms built from universal hash functions, the family Poly1305 belongs to. The key-reuse exhibit and the Challenge recover the key (r, s) of one such MAC from two tags made under one key.</li>
+      <li><strong>Remote timing measurement.</strong> Scott A. Crosby, Dan S. Wallach, Rudolf H. Riedi. Opportunities and Limits of Remote Timing Attacks. ACM Transactions on Information and System Security 12(3), pp. 1–29, 2009. <a href="https://doi.org/10.1145/1455526.1455530" target="_blank" rel="noopener noreferrer">doi:10.1145/1455526.1455530</a>. Designs filters for network jitter that let an attacker time a server&#39;s responses to 15–100 µs across the Internet and to about 100 ns on a local network. Precision like this is what an early-exit tag comparison would expose, the risk that the Constant-Time Verification notes describe.</li>
+      <li><strong>Survey of polynomial hashes.</strong> Jean Paul Degabriele, Jan Gilcher, Jérôme Govinden, Kenneth G. Paterson. SoK: Efficient Design and Implementation of Polynomial Hash Functions over Prime Fields. IEEE Symposium on Security and Privacy (S&amp;P 2024), pp. 3128–3146, 2024. <a href="https://doi.org/10.1109/sp54263.2024.00132" target="_blank" rel="noopener noreferrer">doi:10.1109/sp54263.2024.00132</a>. Systematizes what research papers, libraries and developers&#39; blogs know about designing and implementing polynomial hashes over prime fields, asks whether Poly1305&#39;s design still fits today&#39;s processors, proposes five new candidate designs, and serves as a reference for implementing Poly1305 efficiently.</li>
+      <li><strong>HMAC authentication construction.</strong> H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, RFC Editor, 1997. <a href="https://doi.org/10.17487/RFC2104" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC2104</a>. The HMAC construction is the primary comparison reading for a keyed-hash MAC, distinct from Poly1305’s one-time-key design. The comparison does not make their key-management rules interchangeable.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-mac-race/">MAC Race</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/">ChaCha20 Stream</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/">AES Modes</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-nonce-guard/">Nonce Guard</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-babel-hash/">Babel Hash</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <script type="module" src="/src/main.ts"></script>
   </body>

@@ -1,0 +1,7 @@
+[
+  { "id": "mac-race", "title": "MAC Race" },
+  { "id": "chacha20-stream", "title": "ChaCha20 Stream" },
+  { "id": "aes-modes", "title": "AES Modes" },
+  { "id": "nonce-guard", "title": "Nonce Guard" },
+  { "id": "babel-hash", "title": "Babel Hash" }
+]
