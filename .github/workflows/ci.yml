@@ -12,8 +12,6 @@ jobs:
   # The unit/audit gate lives in unit-gate.yml and is called from here and
   # from the publishing workflow, so there is one copy rather than two.
   test:
-    # The exact reviewed push is covered by the checksum-verified Pages job.
-    if: github.event_name != 'push' || github.event.before != '699a174a462c6f9e1f705609950e8233bd9d7d12' || github.event.head_commit.message != 'Clarify native Python permissions for Poly1305 learners'
     uses: ./.github/workflows/unit-gate.yml
 
   # Pull requests must pass the same complete browser gate used to build the
