@@ -45,7 +45,7 @@
     "doi": "10.1145/1455526.1455530",
     "catalogId": "CL12008",
     "checkedUtc": "2026-12-23",
-    "note": "Designs filters for network jitter that let an attacker time a server's responses to 15–100 µs across the Internet and to about 100 ns on a local network. Precision like this is what an early-exit tag comparison would expose, the risk that the Constant-Time Verification notes describe."
+    "note": "Designs filters for network jitter that let an attacker measure a server's response times to 15–100 µs across the Internet and to about 100 ns on a local network, and warns that network servers must avoid timing leaks at that accuracy. It measures how observable a server's work is, the condition under which the Constant-Time Verification notes say an early-exit tag comparison can expose how much of a tag matched."
   },
   {
     "label": "Survey of polynomial hashes",
@@ -53,7 +53,7 @@
     "doi": "10.1109/sp54263.2024.00132",
     "catalogId": "TP037",
     "checkedUtc": "2026-12-23",
-    "note": "Systematizes what research papers, libraries and developers' blogs know about designing and implementing polynomial hashes over prime fields, asks whether Poly1305's design still fits today's processors, proposes five new candidate designs, and serves as a reference for implementing Poly1305 efficiently."
+    "note": "Systematizes what research papers, libraries and developers' blogs know about designing and implementing polynomial hashes over prime fields, asks whether Poly1305's design still fits today's processors, proposes five new candidate designs, and serves as a reference for implementing Poly1305 efficiently: the arithmetic that the Polynomial Stepper shows one block at a time."
   },
   {
     "label": "HMAC authentication construction",
