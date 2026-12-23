@@ -1,4 +1,5 @@
 import 'crypto-lab-hidden-bit/experiments/style.css';
+import { addNativeKitNotice } from './native-kit-notice';
 import {
   mountStudentWorkspace,
   type StudentExercise,
@@ -97,7 +98,7 @@ export const oneTimeKeys: StudentExercise<Forgery> = {
 
 export function mountPoly1305Challenge(panel: HTMLElement): StudentWorkspace {
   panel.classList.add('student-workspace');
-  return mountStudentWorkspace(panel, {
+  const workspace = mountStudentWorkspace(panel, {
     exercises: [reusedKey, oneTimeKeys],
     kind: 'Forge',
     level: 'Advanced',
@@ -129,4 +130,6 @@ export function mountPoly1305Challenge(panel: HTMLElement): StudentWorkspace {
     pythonKit: { href: 'poly1305-mac-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: 'poly1305-mac-challenge.json',
   });
+  addNativeKitNotice(panel);
+  return workspace;
 }
