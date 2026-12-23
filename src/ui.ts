@@ -131,7 +131,7 @@ function createTemplate(): string {
         </ol>
       </nav>
 
-      <section class="lab-section" id="mac-playground" aria-labelledby="playground-heading">
+      <section class="lab-section" id="mac-playground" aria-labelledby="playground-heading" tabindex="-1">
         <div class="section-heading-row">
           <div>
             <p class="section-kicker">Section A</p>
