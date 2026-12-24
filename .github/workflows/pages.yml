@@ -1,73 +1,42 @@
-name: Publish reviewed Poly1305 MAC skip-link focus
+# Deploy the static Vite build to GitHub Pages.
+name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
-  group: pages-poly-student-accuracy
+  group: pages-${{ github.ref }}
+  # Do not interrupt a main publication after it has started.
   cancel-in-progress: false
+
 jobs:
-  browser:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Verify exact source and reviewed parent
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "25655b5863bf7f2b5446634ac11269fa08c8c869"
-          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/poly-changed-paths
-          printf "%s\n" .github/workflows/ci.yml .github/workflows/pages.yml e2e/contrast.ts e2e/skip-to-lesson.spec.ts index.html src/style.css | diff - /tmp/poly-changed-paths
-          test "$(git rev-parse HEAD:e2e/skip-to-lesson.spec.ts)" = "b1806ba47bd8c22580d87d68f7da0a718e6123be"
-          test "$(git rev-parse HEAD:index.html)" = "018b6cf0deee956b14315386f15db064a39e64c8"
-          test "$(git rev-parse HEAD:src/style.css)" = "e38053ebc5516de0ce76f23685152f47d3857b2f"
-          test "$(git rev-parse HEAD:e2e/contrast.ts)" = "f949ac0f6b65490fd92c9f738de82122480eae63"
-          test "$(git rev-parse HEAD:.github/workflows/ci.yml)" = "1e8453261ff360d397149769aa085aebf5d6d2d5"
-          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
-          test "$(git hash-object .github/workflows/ci.yml)" = "a52ead1acc06c7b09b3bb962fcdaee2a360814c5"
-          git show HEAD^:.github/workflows/pages.yml > .github/workflows/pages.yml
-          test "$(git hash-object .github/workflows/pages.yml)" = "fb93c594130296332727aca32f23e16dc1f1ef49"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: '24.24.0'
-      - run: npm ci --no-audit --no-fund
-      - run: node node_modules/vitest/vitest.mjs run src/mac.test.ts -t 'computes the documented tag|verifies the genuine|fails when the message changes by a single trailing space'
-      - run: npm run build
-      - run: npm exec -- playwright install --with-deps chromium --only-shell
-      - name: Verify ordinary lesson keyboard focus
-        run: npm exec -- playwright test e2e/skip-to-lesson.spec.ts --project=chromium --workers=1 --retries=0
-      - name: Record and verify exact Pages payload
-        run: |
-          set -euo pipefail
-          cat > /tmp/poly-approved-sha256 <<'CHECKSUMS'
-          197510452a5e4eee688ce07f01ace043f06ae6c5ba1b19087102743b39f8dc9e  ./assets/index-BTJ9hn0Z.css
-          8f6b5932e83c0238648f674bb120d548cdac542078ebcbbae177662fa271693c  ./assets/index-BvOjOTXT.js
-          a4bda7571a823caeb2b4db9607035fa2ac8766d442b63372c720086a4d6d71b9  ./assets/runtime-CTEde08e.js
-          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  ./favicon.svg
-          0c916b59309f43c12653c97868b5281cfd7268ee081382fe6f0b2cb347f36a0d  ./index.html
-          82a5059380ab43c5af47daef63155eea241167b118efa1a544e9cec8c4119de6  ./poly1305-mac-python-kit.zip
-          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  ./pyodide/pyodide-lock.json
-          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  ./pyodide/pyodide.asm.mjs
-          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  ./pyodide/pyodide.asm.wasm
-          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  ./pyodide/pyodide.mjs
-          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  ./pyodide/python_stdlib.zip
-          CHECKSUMS
-          (cd dist && sha256sum -c /tmp/poly-approved-sha256)
-          test "$(find dist -type f | wc -l)" -eq 11
-          node -e 'process.stdout.write(JSON.stringify({sha: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID})+"\n")' > dist/deployment.json
-          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > /tmp/poly-build-sha256
-          cp /tmp/poly-build-sha256 dist/reviewed-sha256.txt
-          (cd dist && sha256sum -c reviewed-sha256.txt)
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
-        with:
-          path: dist
+  # Both halves of the gate, each called rather than copied: this one and
+  # the browser-gate.yml call in `build` below. deploy waits on both.
+  test:
+    uses: ./.github/workflows/unit-gate.yml
+
+  # Source executes only in the reusable read-only gate. Pages and OIDC write
+  # authority is isolated to the no-checkout deployment job below.
+  build:
+    uses: ./.github/workflows/browser-gate.yml
+    with:
+      upload_pages_artifact: true
+
   deploy:
-    needs: browser
+    needs: [build, test]
+    # There is one path now, so this is one condition: both gate jobs green.
+    # It used to accept either the ordinary pair OR a `reviewed` job that
+    # replaced them, which is how a push could publish without them.
+    if: >-
+      always() && !cancelled() &&
+      needs.build.result == 'success' && needs.test.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
@@ -75,5 +44,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
-        id: deployment
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
