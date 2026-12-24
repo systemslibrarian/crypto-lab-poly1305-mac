@@ -68,12 +68,17 @@ In Python, you divide by x modulo P when you multiply by `pow(x, -1, P)`.
 Add `--trials 20` to play more games. After a lost game in the first exercise it also prints the
 real r and s, so that you can compare them with yours.
 
+As on the page, your program runs in its own Python process and gets only the methods of the oracle.
+The secret values stay in the other process. Your program may use 4 seconds for each game. An error, a
+broken rule or more time than that ends the whole run, and the stopped game is not a win and not a loss.
+
 ## What is in the kit
 
 - `starters/`: the program for you to finish.
 - `solutions/`: one worked answer. It is used for both exercises. Try it yourself first.
 - `oracle.py`: the sender, the receiver and the rules of the game.
 - `run_game.py`: plays the games and counts the wins.
+- `labkit/separate_process.py`: runs your program in its own process.
 - `labkit/`: small helper functions. You do not need to read them.
 - `tests/` and `fixtures/`: checks for the kit itself. Run them with
   `python3 -m unittest discover -s tests`. The fixture holds published examples from RFC 8439 and

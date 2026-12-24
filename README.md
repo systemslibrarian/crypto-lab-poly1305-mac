@@ -103,7 +103,7 @@ npm run test:challenge-mutations  # proves that the Challenge tests notice a bro
 ```
 
 - **30 unit tests**, 11 of them for the Challenge.
-- **13 tests for the Python kit**, which has its own separate Python version of Poly1305 and the game.
+- **20 tests for the Python kit**, which has its own separate Python version of Poly1305 and the game.
 - **43 browser tests**, 15 of them for the Challenge. They run real Python in the page, and the
   accessibility gate scans the panel after a finished run and after an error.
 - **60 deliberate mistakes** in the rules of the Challenge, applied one at a time. Each one changes
