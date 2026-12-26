@@ -1,78 +1,43 @@
-name: Publish reviewed Poly1305 MAC native kit notice
+# Deploy the static Vite build to GitHub Pages.
+name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
   group: pages-${{ github.ref }}
+  # Do not interrupt a main publication after it has started.
   cancel-in-progress: false
+
 jobs:
+  # Both halves of the gate, each called rather than copied: this one and
+  # the browser-gate.yml call in `build` below. deploy waits on both.
+  test:
+    uses: ./.github/workflows/unit-gate.yml
+
+  # Source executes only in the reusable read-only gate. Pages and OIDC write
+  # authority is isolated to the no-checkout deployment job below.
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Validate the reviewed source and keep the standard build checks
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "1e5d5c4f6d72a80064ee3634f291dbd39849f78a"
-          diff -u <(printf '%s\n' .github/workflows/ci.yml .github/workflows/pages.yml python/README.md python/run_game.py) <(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)
-          sha256sum -c <<'DOCS'
-          599fcd5969b94cceff4cfff0b3c0bc3f23a2362ecdbe01218be7876bbdae6472  python/README.md
-          bf26a2f394380cb0be5aa978ca07b3e8aa6af095c17045ee28cf9822b8d5925e  .github/workflows/ci.yml
-          e09ec5643947b8b1308b0c7155b8e78bc536f0edf4e6388b800009d97b90bba5  python/run_game.py
-          DOCS
-          git show HEAD^:.github/workflows/pages.yml > .github/workflows/pages.yml
-          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - name: Ordinary calculations
-        run: |
-          npm exec -- vitest run src/mac.test.ts -t 'Poly1305 against the RFC 8439 test vector'
-      - run: npm run build
-      - run: npx playwright install chromium
-      - name: Isolated download notice and scoped accessibility
-        run: npm run test:e2e -- e2e/native-kit-notice.spec.ts e2e/student-review.spec.ts -g 'the native kit notice|pending, current and edited tags'
-      - name: Verify the exact distribution
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd dist
-          cat > /tmp/reviewed-poly1305-mac-sha256 <<'MANIFEST'
-          197510452a5e4eee688ce07f01ace043f06ae6c5ba1b19087102743b39f8dc9e  ./assets/index-BTJ9hn0Z.css
-          e3307af9f1b0f35890d9fb3b4f783544048f7bcac6c79cc467f284f496b508ee  ./assets/index-DQ4wAqee.js
-          308e9ddb404b25043daa728c08242106b265cc53006aaeb10ed8eb59d1f708ba  ./assets/runtime-DKic44s-.js
-          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  ./favicon.svg
-          8c61f6dca0372d315aa72c4344e4d20d6580944c6df94a90d932e3afdfae1913  ./index.html
-          92c43e633bbef52dd9cef76fd6dfe0914c5bec4a270e26efeb6a511a61e97c29  ./poly1305-mac-python-kit.zip
-          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  ./pyodide/pyodide-lock.json
-          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  ./pyodide/pyodide.asm.mjs
-          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  ./pyodide/pyodide.asm.wasm
-          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  ./pyodide/pyodide.mjs
-          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  ./pyodide/python_stdlib.zip
-          MANIFEST
-          diff -u <(awk '{print $2}' /tmp/reviewed-poly1305-mac-sha256 | LC_ALL=C sort) <(find . -type f | LC_ALL=C sort)
-          sha256sum -c /tmp/reviewed-poly1305-mac-sha256
-          unzip -p poly1305-mac-python-kit.zip poly1305-mac-python-kit/README.md | cmp ../python/README.md -
-          unzip -p poly1305-mac-python-kit.zip poly1305-mac-python-kit/run_game.py | cmp ../python/run_game.py -
-          cp /tmp/reviewed-poly1305-mac-sha256 artifact-manifest.sha256
-          printf '{"source_sha":"%s","repository":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
-        with:
-          path: dist
+    uses: ./.github/workflows/browser-gate.yml
+    with:
+      upload_pages_artifact: true
+
   deploy:
-    needs: build
+    needs: [build, test]
+    # There is one path now, so this is one condition: both gate jobs green.
+    # It used to accept either the ordinary pair OR a `reviewed` job that
+    # replaced them, which is how a push could publish without them.
+    if: >-
+      always() && !cancelled() &&
+      needs.build.result == 'success' && needs.test.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
@@ -80,4 +45,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
