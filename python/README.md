@@ -68,9 +68,13 @@ In Python, you divide by x modulo P when you multiply by `pow(x, -1, P)`.
 Add `--trials 20` to play more games. After a lost game in the first exercise it also prints the
 real r and s, so that you can compare them with yours.
 
-As on the page, your program runs in its own Python process and gets only the methods of the oracle.
-The secret values stay in the other process. Your program may use 4 seconds for each game. An error, a
-broken rule or more time than that ends the whole run, and the stopped game is not a win and not a loss.
+Your program runs in a separate Python process. The runner keeps the game state and exposes the
+oracle methods through the classroom interface. The file you select still runs with your local
+account’s permissions, including its access to files and the network. Run only your own or
+trusted Python files.
+
+Your program may use 4 seconds for each game. An error, a broken rule or more time than that ends
+the whole run. Stopped games are excluded from the win and loss counts.
 
 ## What is in the kit
 
