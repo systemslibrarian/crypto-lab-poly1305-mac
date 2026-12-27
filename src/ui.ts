@@ -751,7 +751,9 @@ function updateReuseLengthNote(elements: UIElements): boolean {
     elements.reuseLengthNote.textContent = `Message 1: ${lenOne} B · Message 2: ${lenTwo} B · Forge: ${lenForge} B — each input is at most 16 bytes. An empty input contributes zero blocks.`;
     elements.reuseLengthNote.classList.remove('reuse-length-note--over');
   } else {
-    elements.reuseLengthNote.textContent = `${over.join(' and ')} exceed 16 bytes. This classroom exercise supports inputs up to 16 bytes. The one-time-key requirement also applies to longer messages.`;
+    const names = over.join(' and ');
+    const subject = names.charAt(0).toUpperCase() + names.slice(1);
+    elements.reuseLengthNote.textContent = `${subject} ${over.length === 1 ? 'exceeds' : 'exceed'} 16 bytes. This classroom exercise supports inputs up to 16 bytes. The one-time-key requirement also applies to longer messages.`;
     elements.reuseLengthNote.classList.add('reuse-length-note--over');
   }
   return allFit;

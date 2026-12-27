@@ -396,7 +396,7 @@ test('messages over one block are refused, naming which ones', async ({ page }) 
   await page.locator('#compute-reuse-button').click();
 
   await expect(page.locator('#reuse-length-note')).toHaveClass(/reuse-length-note--over/);
-  await expect(page.locator('#reuse-length-note')).toContainText('Message 1 exceed 16 bytes');
+  await expect(page.locator('#reuse-length-note')).toContainText('Message 1 exceeds 16 bytes');
   await expect(page.locator('#reuse-length-note')).not.toContainText('Message 2 ');
   await expect(page.locator('#forge-button')).toBeDisabled();
   await expect(page.locator('#reuse-warning-banner')).toBeHidden();
@@ -406,8 +406,14 @@ test('messages over one block are refused, naming which ones', async ({ page }) 
   await page.locator('#compute-reuse-button').click();
   await expect(page.locator('#forge-button')).toBeEnabled();
   await page.locator('#forge-message-input').fill('This forged message is much too long');
-  await expect(page.locator('#reuse-length-note')).toContainText('the forged message exceed 16 bytes');
+  await expect(page.locator('#reuse-length-note')).toContainText('The forged message exceeds 16 bytes');
   await expect(page.locator('#forge-button')).toBeDisabled();
+
+  // Two over-length messages take the plural verb.
+  await page.locator('#forge-message-input').fill('Pay Mallory $7');
+  await page.locator('#reuse-message-one').fill('This message is far longer than one block');
+  await page.locator('#reuse-message-two').fill('This one is also longer than one block');
+  await expect(page.locator('#reuse-length-note')).toContainText('Message 1 and Message 2 exceed 16 bytes');
 });
 
 test('an underdetermined pair is reported as ambiguous rather than forged from', async ({ page }) => {
