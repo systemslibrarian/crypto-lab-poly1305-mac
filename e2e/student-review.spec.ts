@@ -1,6 +1,37 @@
 import { expect, test } from '@playwright/test';
 import { scan } from './gate';
 
+test('a failed fresh key request reports the failure and keeps the changed message locked', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  const generate = page.getByRole('button', { name: 'Generate New Key' });
+  const compute = page.getByRole('button', { name: 'Compute MAC' });
+  const message = page.getByRole('textbox', { name: 'Message to authenticate' });
+  const status = page.locator('#message-key-status');
+  const keyDisplay = page.locator('#key-display');
+  const firstKey = await keyDisplay.textContent();
+  await compute.press('Enter');
+  await message.fill('A different library message');
+  await expect(compute).toBeDisabled();
+  await page.evaluate(() => {
+    const original = Crypto.prototype.getRandomValues;
+    Crypto.prototype.getRandomValues = function () {
+      Crypto.prototype.getRandomValues = original;
+      throw new Error('Classroom randomness unavailable');
+    };
+  });
+  await generate.press('Enter');
+  await expect(generate).toBeFocused();
+  await expect(status).toContainText('A new key could not be generated');
+  expect(await keyDisplay.textContent()).toBe(firstKey);
+  await expect(compute).toBeDisabled();
+  await generate.press('Enter');
+  await expect(status).toContainText('Ready to authenticate one message with this key');
+  expect(await keyDisplay.textContent()).not.toBe(firstKey);
+  await expect(compute).toBeEnabled();
+  await scan(page, 'ordinary key regeneration retry');
+});
+
 test('the reuse lesson makes nonce uniqueness a condition for one-time keys', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto('.');

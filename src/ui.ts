@@ -908,7 +908,14 @@ function wireInteractions(elements: UIElements, state: AppState): void {
   }
 
   elements.generateKeyButton.addEventListener('click', () => {
-    state.key = generateKey();
+    let freshKey: Uint8Array;
+    try {
+      freshKey = generateKey();
+    } catch {
+      elements.messageStatus.textContent = 'A new key could not be generated. The previous key is still shown. Try Generate New Key again.';
+      return;
+    }
+    state.key = freshKey;
     state.reservedMessageBytes = null;
     state.keyUsedInReuseExercise = false;
     state.reusePairOne = null;
