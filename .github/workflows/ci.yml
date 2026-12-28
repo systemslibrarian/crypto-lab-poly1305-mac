@@ -12,7 +12,6 @@ jobs:
   # The unit/audit gate lives in unit-gate.yml and is called from here and
   # from the publishing workflow, so there is one copy rather than two.
   test:
-    if: github.event_name != 'push' || github.event.head_commit.message != 'Report fresh key generation failures in Poly1305'
     uses: ./.github/workflows/unit-gate.yml
 
   # Pull requests must pass the same complete browser gate used to build the
